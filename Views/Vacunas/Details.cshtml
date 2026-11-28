@@ -1,0 +1,39 @@
+﻿@model VacunaSalud.Models.Vacuna
+
+@{
+    ViewData["Title"] = "Detalle de vacuna";
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>@Model.Nombre</h1>
+        <p>Detalle de la vacuna.</p>
+    </div>
+</div>
+
+<div class="vs-card" style="max-width: 640px;">
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Nombre</dt>
+        <dd class="col-sm-8">@Model.Nombre</dd>
+
+        <dt class="col-sm-4">Descripción</dt>
+        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)</dd>
+
+        <dt class="col-sm-4">Estado</dt>
+        <dd class="col-sm-8">
+            @if (Model.Activo)
+            {
+                <span class="vs-badge vs-badge-ok">Activa</span>
+            }
+            else
+            {
+                <span class="vs-badge vs-badge-off">Inactiva</span>
+            }
+        </dd>
+    </dl>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver a la lista</a>
+    </div>
+</div>

@@ -1,0 +1,65 @@
+﻿@model IEnumerable<VacunaSalud.Models.Vacuna>
+
+@{
+    ViewData["Title"] = "Vacunas";
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>Vacunas</h1>
+        <p>Catálogo de vacunas disponibles en el centro de salud.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Nueva vacuna</a>
+</div>
+
+<div class="vs-card vs-card-flush">
+    @if (!Model.Any())
+    {
+        <div class="vs-empty">
+            <i class="bi bi-capsule"></i>
+            <p class="mb-3">Todavía no hay vacunas registradas.</p>
+            <a class="btn btn-primary" asp-action="Create">Registrar la primera vacuna</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-vs">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Nombre</td>
+                            <td>@item.Descripcion</td>
+                            <td>
+                                @if (item.Activo)
+                                {
+                                    <span class="vs-badge vs-badge-ok">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="vs-badge vs-badge-off">Inactiva</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="vs-actions">
+                                    <a class="vs-icon-btn" asp-action="Edit" asp-route-id="@item.Id" title="Editar" aria-label="Editar @item.Nombre"><i class="bi bi-pencil"></i></a>
+                                    <a class="vs-icon-btn" asp-action="Details" asp-route-id="@item.Id" title="Ver detalle" aria-label="Ver detalle de @item.Nombre"><i class="bi bi-eye"></i></a>
+                                    <a class="vs-icon-btn danger" asp-action="Delete" asp-route-id="@item.Id" title="Eliminar" aria-label="Eliminar @item.Nombre"><i class="bi bi-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
