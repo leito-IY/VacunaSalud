@@ -1,0 +1,140 @@
+﻿@model VacunaSalud.Models.ReporteVacunacionViewModel
+
+@{
+    ViewData["Title"] = "Reportes";
+    var maximo = Model.PorVacuna.Any() ? Model.PorVacuna.Max(r => r.Cantidad) : 1;
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>Reportes</h1>
+        <p>Vacunaciones registradas por periodo y tipo de vacuna.</p>
+    </div>
+</div>
+
+<div class="vs-card mb-4">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="desde">Desde</label>
+            <input type="date" id="desde" name="desde" class="form-control"
+                   value="@(Model.Desde?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="hasta">Hasta</label>
+            <input type="date" id="hasta" name="hasta" class="form-control"
+                   value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="vacunaId">Vacuna</label>
+            <select id="vacunaId" name="vacunaId" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var v in Model.Vacunas)
+                {
+                    <option value="@v.Id" selected="@(Model.VacunaId == v.Id)">@v.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="vs-card">
+            <div class="text-muted">Vacunaciones registradas</div>
+            <div style="font-size: 2.4rem; font-weight: 800; color: var(--vs-teal);">@Model.TotalAplicaciones</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="vs-card">
+            <div class="text-muted">Pacientes atendidos</div>
+            <div style="font-size: 2.4rem; font-weight: 800; color: var(--vs-teal);">@Model.PacientesAtendidos</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="vs-card vs-card-flush h-100">
+            <div class="p-3 fw-bold">Vacunaciones por tipo de vacuna</div>
+            @if (!Model.PorVacuna.Any())
+            {
+                <div class="vs-empty">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <p class="mb-0">No hay vacunaciones con estos filtros.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-vs">
+                        <thead>
+                            <tr>
+                                <th>Vacuna</th>
+                                <th style="width: 45%;">Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.PorVacuna)
+                            {
+                                var porcentaje = (int)Math.Round(r.Cantidad * 100.0 / maximo);
+                                <tr>
+                                    <td class="fw-semibold">@r.Vacuna</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div style="flex: 1; background: var(--vs-mint); border-radius: 999px; height: 10px;">
+                                                <div style="width: @(porcentaje)%; background: var(--vs-teal); height: 10px; border-radius: 999px;"></div>
+                                            </div>
+                                            <span class="fw-semibold">@r.Cantidad</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="vs-card vs-card-flush h-100">
+            <div class="p-3 fw-bold">Próximas dosis referenciales</div>
+            @if (!Model.ProximasDosis.Any())
+            {
+                <div class="vs-empty">
+                    <i class="bi bi-calendar-check"></i>
+                    <p class="mb-0">No hay próximas dosis programadas.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-vs">
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>Vacuna</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.ProximasDosis)
+                            {
+                                <tr>
+                                    <td>@a.Paciente?.nombre @a.Paciente?.apellido</td>
+                                    <td>@a.Vacuna?.Nombre</td>
+                                    <td><span class="vs-badge vs-badge-warn">@a.FechaProximaDosis?.ToString("dd/MM/yyyy")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted small px-3 pb-3 mb-0">Las fechas son referenciales y deben validarse con el esquema vigente.</p>
+            }
+        </div>
+    </div>
+</div>
