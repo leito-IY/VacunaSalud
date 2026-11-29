@@ -13,6 +13,7 @@ namespace VacunaSalud.Data
         public DbSet<Vacuna> Vacunas { get; set; }
         public DbSet<Rol> Roles { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<AplicacionVacuna> AplicacionesVacunas { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

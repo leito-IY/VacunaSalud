@@ -1,0 +1,84 @@
+﻿@model VacunaSalud.Models.AplicacionVacuna
+
+@{
+    ViewData["Title"] = "Registrar vacunación";
+}
+
+<h1>Registrar vacunación</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PacienteId" class="control-label"></label>
+                <select asp-for="PacienteId" class="form-control"
+                        asp-items="ViewBag.PacienteId">
+                    <option value="">-- Seleccione un paciente --</option>
+                </select>
+                <span asp-validation-for="PacienteId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="VacunaId" class="control-label"></label>
+                <select asp-for="VacunaId" class="form-control"
+                        asp-items="ViewBag.VacunaId">
+                    <option value="">-- Seleccione una vacuna --</option>
+                </select>
+                <span asp-validation-for="VacunaId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="NumeroDosis" class="control-label"></label>
+                <input asp-for="NumeroDosis" class="form-control" type="number" min="1" />
+                <span asp-validation-for="NumeroDosis" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="FechaAplicacion" class="control-label"></label>
+                <input asp-for="FechaAplicacion" class="form-control" type="date" />
+                <span asp-validation-for="FechaAplicacion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="FechaProximaDosis" class="control-label"></label>
+                <input asp-for="FechaProximaDosis" class="form-control" type="date" />
+                <span asp-validation-for="FechaProximaDosis" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Observaciones" class="control-label"></label>
+                <textarea asp-for="Observaciones" class="form-control"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="UsuarioId" class="control-label"></label>
+                <select asp-for="UsuarioId" class="form-control"
+                        asp-items="ViewBag.UsuarioId">
+                    <option value="">-- Seleccione al responsable --</option>
+                </select>
+                <span asp-validation-for="UsuarioId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Registrar vacunación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Volver
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
