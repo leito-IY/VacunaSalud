@@ -1,0 +1,87 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar Sesión - VacunaSalud</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://jsdelivr.net">
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+
+    <div class="card login-card p-4">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-plus login-header-icon"></i>
+                <h3 class="fw-bold text-primary mt-2">VacunaSalud</h3>
+                <p class="text-muted small">Sistema de Gestión de Vacunación</p>
+            </div>
+
+            <div id="alertaError" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="formLogin">
+                <div class="mb-3">
+                    <label for="txtUsuario" class="form-label fw-semibold">Usuario</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="txtUsuario" placeholder="Ingrese su usuario" required />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="txtClave" class="form-label fw-semibold">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="txtClave" placeholder="••••••••" required />
+                    </div>
+                </div>
+
+                <button type="submit" id="btnIngresar" class="btn btn-primary w-100 py-2 fw-semibold">
+                    Ingresar al Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+            $(document).ready(function () {
+                $("#formLogin").on("submit", function (e) {
+                    e.preventDefault();
+
+                    const datos = {
+                        nombreUsuario: $("#txtUsuario").val().trim(),
+                        clave: $("#txtClave").val().trim()
+                    };
+
+                    $("#btnIngresar").prop("disabled", true).text("Validando...");
+                    $("#alertaError").addClass("d-none");
+
+                    $.ajax({
+                        url: '@Url.Action("Login", "Acceso")',
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        data: JSON.stringify(datos),
+                        success: function (respuesta) {
+                            if (respuesta.exito) {
+                                window.location.href = respuesta.url;
+                            } else {
+                                $("#alertaError").text(respuesta.mensaje).removeClass("d-none");
+                                $("#btnIngresar").prop("disabled", false).text("Ingresar al Sistema");
+                            }
+                        },
+                        error: function () {
+                            $("#alertaError").text("Ocurrió un error al comunicarse con el servidor.").removeClass("d-none");
+                            $("#btnIngresar").prop("disabled", false).text("Ingresar al Sistema");
+                        }
+                    });
+                });
+            });
+    </script>
+</body>
+</html>

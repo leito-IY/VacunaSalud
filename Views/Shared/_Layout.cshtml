@@ -1,7 +1,9 @@
+@using System.Security.Claims
 @{
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string Activo(string c) => controlador == c ? "active" : "";
     var usuario = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Personal de salud";
+    var rol = User.FindFirst(ClaimTypes.Role)?.Value ?? "Sin rol";
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -31,14 +33,23 @@
 
             <ul class="vs-nav">
                 <li><a class="@Activo("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i>Inicio</a></li>
-                <li><a class="@Activo("Pacientes")" asp-controller="Pacientes" asp-action="Index"><i class="bi bi-people"></i>Pacientes</a></li>
-                <li><a class="@Activo("Vacunas")" asp-controller="Vacunas" asp-action="Index"><i class="bi bi-capsule"></i>Vacunas</a></li>
-                <li><a class="@Activo("Aplicaciones")" asp-controller="Aplicaciones" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Registro de vacunación</a></li>
-                <li><a class="@Activo("Reportes")" asp-controller="Reportes" asp-action="Index"><i class="bi bi-bar-chart-line"></i>Reportes</a></li>
+
+                @* Ajusta los nombres de los roles según los que estén en tu tabla Roles *@
+                @if (User.IsInRole("Administrador") || User.IsInRole("Enfermero"))
+                {
+                    <li><a class="@Activo("Pacientes")" asp-controller="Pacientes" asp-action="Index"><i class="bi bi-people"></i>Pacientes</a></li>
+                    <li><a class="@Activo("Aplicaciones")" asp-controller="Aplicaciones" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Registro de vacunación</a></li>
+                }
+
+                @if (User.IsInRole("Administrador"))
+                {
+                    <li><a class="@Activo("Vacunas")" asp-controller="Vacunas" asp-action="Index"><i class="bi bi-capsule"></i>Vacunas</a></li>
+                    <li><a class="@Activo("Reportes")" asp-controller="Reportes" asp-action="Index"><i class="bi bi-bar-chart-line"></i>Reportes</a></li>
+                }
             </ul>
 
             <div class="vs-sidebar-foot">
-                Prototipo académico. Los datos son de prueba.
+                Prototipo académico.
             </div>
         </aside>
 
@@ -49,9 +60,19 @@
                     <i class="bi bi-list"></i>
                 </button>
                 <span class="d-none d-lg-block"></span>
-                <div class="vs-user">
+                
+                <div class="vs-user d-flex align-items-center gap-2">
                     <span class="vs-avatar"><i class="bi bi-person"></i></span>
-                    <span>@usuario</span>
+                    <div class="lh-1">
+                        <span class="d-block fw-semibold">@usuario</span>
+                        <small class="text-muted">@rol</small>
+                    </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="btn btn-outline-danger btn-sm ms-2" asp-controller="Acceso" asp-action="Salir" title="Cerrar sesión">
+                            <i class="bi bi-box-arrow-right"></i> Salir
+                        </a>
+                    }
                 </div>
             </header>
 

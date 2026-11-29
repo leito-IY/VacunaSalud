@@ -1,0 +1,20 @@
+﻿body.app-body {
+    background-color: #f4f7fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.navbar-vacunasalud {
+    background-color: #0b5ed7;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.main-container {
+    flex: 1;
+}
+
+.footer-vacunasalud {
+    background-color: #ffffff;
+    border-top: 1px solid #dee2e6;
+}

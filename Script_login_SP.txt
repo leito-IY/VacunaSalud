@@ -1,0 +1,32 @@
+﻿USE [VacunaSalud]
+GO
+
+CREATE PROCEDURE [dbo].[sp_ValidarUsuario]
+    @NombreUsuario NVARCHAR(60),
+    @Clave NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT 
+        u.Id,
+        u.NombreCompleto,
+        u.NombreUsuario,
+        u.RolId,
+        r.Nombre AS NombreRol
+    FROM [dbo].[Usuarios] u
+    INNER JOIN [dbo].[Roles] r ON u.RolId = r.Id
+    WHERE u.NombreUsuario = @NombreUsuario 
+      AND u.ClaveHash = @Clave 
+      AND u.Activo = 1;
+END
+GO
+
+/*
+INSERT INTO [dbo].[Roles] (Nombre) VALUES ('Administrador'), ('Enfermero');
+
+INSERT INTO [dbo].[Usuarios] (NombreCompleto, NombreUsuario, ClaveHash, RolId, Activo)
+VALUES 
+('Leito Admin', 'admin', '1234', 1, 1),
+('Enfermero Prueba', 'enfermero', '1234', 2, 1);
+*/
