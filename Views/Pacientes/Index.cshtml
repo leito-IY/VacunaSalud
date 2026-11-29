@@ -1,77 +1,66 @@
 @model IEnumerable<VacunaSalud.Models.Paciente>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Pacientes";
 }
 
-<h1>Index</h1>
+<div class="vs-page-header">
+    <h1>Pacientes</h1>
+    <p>Gestiona los datos de los pacientes registrados.</p>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.apellido)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.dni)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.fechaNacimiento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.sexo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.direccion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.estado)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.apellido)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.dni)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.fechaNacimiento)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.sexo)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.telefono)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.direccion)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.estado)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="vs-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Lista de pacientes</h2>
+        <a asp-action="Create" class="btn btn-primary">Nuevo paciente</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-vs">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>DNI</th>
+                    <th>Fecha de nacimiento</th>
+                    <th>Sexo</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.nombre</td>
+                        <td>@item.apellido</td>
+                        <td>@item.dni</td>
+                        <td>@item.fechaNacimiento.ToString("dd/MM/yyyy")</td>
+                        <td>@item.sexo</td>
+                        <td>@item.telefono</td>
+                        <td>@item.direccion</td>
+                        <td>
+                            @if (item.estado)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Editar</a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Detalles</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
