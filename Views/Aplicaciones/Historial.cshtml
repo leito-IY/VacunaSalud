@@ -1,0 +1,67 @@
+﻿@model IEnumerable<VacunaSalud.Models.AplicacionVacuna>
+
+@{
+    ViewData["Title"] = "Historial de vacunación";
+    var paciente = ViewBag.Paciente as VacunaSalud.Models.Paciente;
+}
+
+<h1>Historial de vacunación</h1>
+
+@if (paciente != null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">
+                @paciente.nombre @paciente.apellido
+            </h5>
+            <p class="card-text">
+                <strong>DNI:</strong> @paciente.dni
+            </p>
+        </div>
+    </div>
+}
+
+<h4>Vacunas registradas</h4>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Vacuna</th>
+            <th>Número de dosis</th>
+            <th>Fecha de aplicación</th>
+            <th>Próxima dosis referencial</th>
+            <th>Responsable</th>
+            <th>Observaciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Vacuna?.Nombre</td>
+                    <td>@item.NumeroDosis</td>
+                    <td>@item.FechaAplicacion.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @(item.FechaProximaDosis?.ToString("dd/MM/yyyy") ?? "No especificada")
+                    </td>
+                    <td>@item.Usuario?.NombreCompleto</td>
+                    <td>@(item.Observaciones ?? "Sin observaciones")</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center">
+                    Este paciente todavía no tiene vacunaciones registradas.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Volver al listado
+</a>
