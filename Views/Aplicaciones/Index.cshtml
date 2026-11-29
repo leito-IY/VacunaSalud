@@ -1,0 +1,60 @@
+﻿@model IEnumerable<VacunaSalud.Models.AplicacionVacuna>
+
+@{
+    ViewData["Title"] = "Aplicaciones de vacunas";
+}
+
+<h1>Aplicaciones de vacunas</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Registrar vacunación
+    </a>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Paciente</th>
+            <th>DNI</th>
+            <th>Vacuna</th>
+            <th>Dosis</th>
+            <th>Fecha de aplicación</th>
+            <th>Responsable</th>
+            <th>Historial</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.Paciente?.nombre @item.Paciente?.apellido
+                    </td>
+                    <td>@item.Paciente?.dni</td>
+                    <td>@item.Vacuna?.Nombre</td>
+                    <td>@item.NumeroDosis</td>
+                    <td>@item.FechaAplicacion.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Usuario?.NombreCompleto</td>
+                    <td>
+                        <a asp-action="Historial"
+                           asp-route-id="@item.PacienteId"
+                           class="btn btn-info btn-sm">
+                            Ver historial
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center">
+                    Todavía no hay aplicaciones registradas.
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
