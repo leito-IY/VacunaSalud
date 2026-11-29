@@ -22,6 +22,47 @@ namespace VacunaSalud.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("VacunaSalud.Models.AplicacionVacuna", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaAplicacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaProximaDosis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NumeroDosis")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VacunaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("VacunaId");
+
+                    b.ToTable("AplicacionesVacunas");
+                });
+
             modelBuilder.Entity("VacunaSalud.Models.Paciente", b =>
                 {
                     b.Property<int>("Id")
@@ -159,6 +200,33 @@ namespace VacunaSalud.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vacunas");
+                });
+
+            modelBuilder.Entity("VacunaSalud.Models.AplicacionVacuna", b =>
+                {
+                    b.HasOne("VacunaSalud.Models.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VacunaSalud.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VacunaSalud.Models.Vacuna", "Vacuna")
+                        .WithMany()
+                        .HasForeignKey("VacunaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Paciente");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("Vacuna");
                 });
 
             modelBuilder.Entity("VacunaSalud.Models.Usuario", b =>
