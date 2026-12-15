@@ -70,13 +70,30 @@ namespace VacunaSalud.Controllers
                 }
                 else
                 {
-                    // Guardar automáticamente la fecha y hora del registro
-                    aplicacion.FechaHoraRegistro = DateTime.Now;
+                    // Detectar vacunaciones duplicadas
+                    bool duplicado = await _context.AplicacionesVacunas
+                        .AnyAsync(a =>
+                            a.PacienteId == aplicacion.PacienteId &&
+                            a.VacunaId == aplicacion.VacunaId &&
+                            a.NumeroDosis == aplicacion.NumeroDosis &&
+                            a.FechaAplicacion.Date == aplicacion.FechaAplicacion.Date
+                        );
 
-                    _context.AplicacionesVacunas.Add(aplicacion);
-                    await _context.SaveChangesAsync();
+                    if (duplicado)
+                    {
+                        ModelState.AddModelError("",
+                            "Ya existe una vacunación registrada para este paciente, vacuna, dosis y fecha.");
+                    }
+                    else
+                    {
+                        // Guardar automáticamente la fecha y hora del registro
+                        aplicacion.FechaHoraRegistro = DateTime.Now;
 
-                    return RedirectToAction(nameof(Index));
+                        _context.AplicacionesVacunas.Add(aplicacion);
+                        await _context.SaveChangesAsync();
+
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
             }
 
