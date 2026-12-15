@@ -23,6 +23,7 @@ namespace VacunaSalud.Controllers
                 .Include(a => a.Vacuna)
                 .Include(a => a.Usuario)
                 .OrderByDescending(a => a.FechaAplicacion)
+                .ThenByDescending(a => a.FechaHoraRegistro)
                 .ToListAsync();
 
             return View(aplicaciones);
@@ -42,6 +43,15 @@ namespace VacunaSalud.Controllers
             [Bind("PacienteId,VacunaId,NumeroDosis,FechaAplicacion,FechaProximaDosis,Observaciones,UsuarioId")]
             AplicacionVacuna aplicacion)
         {
+            // Evitar registrar aplicaciones con fechas futuras
+            if (aplicacion.FechaAplicacion.Date > DateTime.Today)
+            {
+                ModelState.AddModelError(
+                    nameof(aplicacion.FechaAplicacion),
+                    "La fecha de aplicación no puede ser futura."
+                );
+            }
+
             if (ModelState.IsValid)
             {
                 bool pacienteExiste = await _context.Pacientes
@@ -60,6 +70,9 @@ namespace VacunaSalud.Controllers
                 }
                 else
                 {
+                    // Guardar automáticamente la fecha y hora del registro
+                    aplicacion.FechaHoraRegistro = DateTime.Now;
+
                     _context.AplicacionesVacunas.Add(aplicacion);
                     await _context.SaveChangesAsync();
 
@@ -89,6 +102,7 @@ namespace VacunaSalud.Controllers
                 .Include(a => a.Usuario)
                 .Where(a => a.PacienteId == id)
                 .OrderByDescending(a => a.FechaAplicacion)
+                .ThenByDescending(a => a.FechaHoraRegistro)
                 .ToListAsync();
 
             ViewBag.Paciente = paciente;

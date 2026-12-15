@@ -20,10 +20,12 @@
             <th>Vacuna</th>
             <th>Dosis</th>
             <th>Fecha de aplicación</th>
+            <th>Fecha y hora de registro</th>
             <th>Responsable</th>
             <th>Historial</th>
         </tr>
     </thead>
+
     <tbody>
         @if (Model != null && Model.Any())
         {
@@ -33,11 +35,18 @@
                     <td>
                         @item.Paciente?.nombre @item.Paciente?.apellido
                     </td>
+
                     <td>@item.Paciente?.dni</td>
                     <td>@item.Vacuna?.Nombre</td>
                     <td>@item.NumeroDosis</td>
                     <td>@item.FechaAplicacion.ToString("dd/MM/yyyy")</td>
+
+                    <td>
+                        @item.FechaHoraRegistro.ToString("dd/MM/yyyy HH:mm")
+                    </td>
+
                     <td>@item.Usuario?.NombreCompleto</td>
+
                     <td>
                         <a asp-action="Historial"
                            asp-route-id="@item.PacienteId"
@@ -51,7 +60,7 @@
         else
         {
             <tr>
-                <td colspan="7" class="text-center">
+                <td colspan="8" class="text-center">
                     Todavía no hay aplicaciones registradas.
                 </td>
             </tr>

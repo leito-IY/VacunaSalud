@@ -33,6 +33,9 @@ namespace VacunaSalud.Migrations
                     b.Property<DateTime>("FechaAplicacion")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("FechaHoraRegistro")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("FechaProximaDosis")
                         .HasColumnType("datetime2");
 

@@ -40,6 +40,9 @@ namespace VacunaSalud.Models
         [Display(Name = "Usuario responsable")]
         public int UsuarioId { get; set; }
 
+        [Display(Name = "Fecha y hora de registro")]
+        public DateTime FechaHoraRegistro { get; set; }
+
         public Usuario? Usuario { get; set; }
     }
 }
