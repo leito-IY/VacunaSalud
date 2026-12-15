@@ -7,71 +7,109 @@
 
 <h1>Historial de vacunación</h1>
 
+<p class="text-muted">
+    Consulta cronológica de las vacunas administradas al paciente.
+</p>
+
 @if (paciente != null)
 {
-    <div class="card mb-4">
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
-            <h5 class="card-title">
-                @paciente.nombre @paciente.apellido
+            <h5 class="card-title mb-3">
+                Información del paciente
             </h5>
 
-            <p class="card-text">
-                <strong>DNI:</strong> @paciente.dni
-            </p>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Nombre completo:</strong>
+                    @paciente.nombre @paciente.apellido
+                </div>
+
+                <div class="col-md-6">
+                    <strong>DNI:</strong>
+                    @paciente.dni
+                </div>
+            </div>
         </div>
     </div>
 }
 
-<h4>Vacunas registradas</h4>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Vacunas registradas</h4>
 
-<table class="table table-striped table-bordered">
-    <thead>
-        <tr>
-            <th>Vacuna</th>
-            <th>Número de dosis</th>
-            <th>Fecha de aplicación</th>
-            <th>Próxima dosis referencial</th>
-            <th>Fecha y hora de registro</th>
-            <th>Responsable</th>
-            <th>Observaciones</th>
-        </tr>
-    </thead>
+    <span class="badge bg-primary">
+        @(Model?.Count() ?? 0) aplicaciones
+    </span>
+</div>
 
-    <tbody>
-        @if (Model != null && Model.Any())
-        {
-            @foreach (var item in Model)
-            {
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
                 <tr>
-                    <td>@item.Vacuna?.Nombre</td>
-                    <td>@item.NumeroDosis</td>
-                    <td>@item.FechaAplicacion.ToString("dd/MM/yyyy")</td>
-
-                    <td>
-                        @(item.FechaProximaDosis?.ToString("dd/MM/yyyy") ?? "No especificada")
-                    </td>
-
-                    <td>
-                        @item.FechaHoraRegistro.ToString("dd/MM/yyyy HH:mm")
-                    </td>
-
-                    <td>@item.Usuario?.NombreCompleto</td>
-
-                    <td>@(item.Observaciones ?? "Sin observaciones")</td>
+                    <th>Vacuna</th>
+                    <th>Dosis</th>
+                    <th>Fecha de aplicación</th>
+                    <th>Próxima dosis</th>
+                    <th>Fecha de registro</th>
+                    <th>Responsable</th>
+                    <th>Observaciones</th>
                 </tr>
-            }
-        }
-        else
-        {
-            <tr>
-                <td colspan="7" class="text-center">
-                    Este paciente todavía no tiene vacunaciones registradas.
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+            </thead>
 
-<a asp-action="Index" class="btn btn-secondary">
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@item.Vacuna?.Nombre</strong>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-info text-dark">
+                                Dosis @item.NumeroDosis
+                            </span>
+                        </td>
+
+                        <td>
+                            @item.FechaAplicacion.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @(item.FechaProximaDosis?.ToString("dd/MM/yyyy") ?? "No especificada")
+                        </td>
+
+                        <td>
+                            @(
+                                item.FechaHoraRegistro == DateTime.MinValue
+                                ? "No disponible"
+                                : item.FechaHoraRegistro.ToString("dd/MM/yyyy HH:mm")
+                            )
+                        </td>
+
+                        <td>
+                            @item.Usuario?.NombreCompleto
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(item.Observaciones)
+                                ? "Sin observaciones"
+                                : item.Observaciones)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Este paciente todavía no tiene vacunaciones registradas.
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-3">
     Volver al listado
 </a>
