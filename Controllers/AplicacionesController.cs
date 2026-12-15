@@ -16,14 +16,89 @@ namespace VacunaSalud.Controllers
         }
 
         // GET: Aplicaciones
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? dni,
+            string? paciente,
+            int? vacunaId,
+            int? usuarioId,
+            DateTime? fechaDesde,
+            DateTime? fechaHasta)
         {
-            var aplicaciones = await _context.AplicacionesVacunas
+            var consulta = _context.AplicacionesVacunas
                 .Include(a => a.Paciente)
                 .Include(a => a.Vacuna)
                 .Include(a => a.Usuario)
+                .AsQueryable();
+
+            // Filtro por DNI
+            if (!string.IsNullOrWhiteSpace(dni))
+            {
+                consulta = consulta.Where(a =>
+                    a.Paciente != null &&
+                    a.Paciente.dni.Contains(dni));
+            }
+
+            // Filtro por nombre o apellido
+            if (!string.IsNullOrWhiteSpace(paciente))
+            {
+                consulta = consulta.Where(a =>
+                    a.Paciente != null &&
+                    (a.Paciente.nombre.Contains(paciente) ||
+                     a.Paciente.apellido.Contains(paciente)));
+            }
+
+            // Filtro por vacuna
+            if (vacunaId.HasValue)
+            {
+                consulta = consulta.Where(a =>
+                    a.VacunaId == vacunaId.Value);
+            }
+
+            // Filtro por responsable
+            if (usuarioId.HasValue)
+            {
+                consulta = consulta.Where(a =>
+                    a.UsuarioId == usuarioId.Value);
+            }
+
+            // Filtro por fecha inicial
+            if (fechaDesde.HasValue)
+            {
+                consulta = consulta.Where(a =>
+                    a.FechaAplicacion >= fechaDesde.Value.Date);
+            }
+
+            // Filtro por fecha final
+            if (fechaHasta.HasValue)
+            {
+                var fechaFinal = fechaHasta.Value.Date.AddDays(1);
+
+                consulta = consulta.Where(a =>
+                    a.FechaAplicacion < fechaFinal);
+            }
+
+            var aplicaciones = await consulta
                 .OrderByDescending(a => a.FechaAplicacion)
                 .ThenByDescending(a => a.FechaHoraRegistro)
+                .ToListAsync();
+
+            // Conservar los filtros seleccionados
+            ViewBag.Dni = dni;
+            ViewBag.PacienteFiltro = paciente;
+            ViewBag.VacunaId = vacunaId;
+            ViewBag.UsuarioId = usuarioId;
+            ViewBag.FechaDesde = fechaDesde?.ToString("yyyy-MM-dd");
+            ViewBag.FechaHasta = fechaHasta?.ToString("yyyy-MM-dd");
+
+            // Cargar opciones de los filtros
+            ViewBag.Vacunas = await _context.Vacunas
+                .Where(v => v.Activo)
+                .OrderBy(v => v.Nombre)
+                .ToListAsync();
+
+            ViewBag.Usuarios = await _context.Usuarios
+                .Where(u => u.Activo)
+                .OrderBy(u => u.NombreCompleto)
                 .ToListAsync();
 
             return View(aplicaciones);
@@ -86,7 +161,7 @@ namespace VacunaSalud.Controllers
                     }
                     else
                     {
-                        // Guardar automáticamente la fecha y hora del registro
+                        // Guardar automáticamente fecha y hora
                         aplicacion.FechaHoraRegistro = DateTime.Now;
 
                         _context.AplicacionesVacunas.Add(aplicacion);
