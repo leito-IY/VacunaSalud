@@ -123,8 +123,7 @@ namespace VacunaSalud.Controllers
             {
                 ModelState.AddModelError(
                     nameof(aplicacion.FechaAplicacion),
-                    "La fecha de aplicación no puede ser futura."
-                );
+                    "La fecha de aplicación no puede ser futura.");
             }
 
             if (ModelState.IsValid)
@@ -145,14 +144,14 @@ namespace VacunaSalud.Controllers
                 }
                 else
                 {
-                    // Detectar vacunaciones duplicadas
+                    // Ignorar registros anulados al detectar duplicados
                     bool duplicado = await _context.AplicacionesVacunas
                         .AnyAsync(a =>
+                            !a.Anulada &&
                             a.PacienteId == aplicacion.PacienteId &&
                             a.VacunaId == aplicacion.VacunaId &&
                             a.NumeroDosis == aplicacion.NumeroDosis &&
-                            a.FechaAplicacion.Date == aplicacion.FechaAplicacion.Date
-                        );
+                            a.FechaAplicacion.Date == aplicacion.FechaAplicacion.Date);
 
                     if (duplicado)
                     {
@@ -161,11 +160,14 @@ namespace VacunaSalud.Controllers
                     }
                     else
                     {
-                        // Guardar automáticamente fecha y hora
                         aplicacion.FechaHoraRegistro = DateTime.Now;
+                        aplicacion.Anulada = false;
 
                         _context.AplicacionesVacunas.Add(aplicacion);
                         await _context.SaveChangesAsync();
+
+                        TempData["Mensaje"] =
+                            "La vacunación fue registrada correctamente.";
 
                         return RedirectToAction(nameof(Index));
                     }
@@ -174,6 +176,210 @@ namespace VacunaSalud.Controllers
 
             await CargarListas();
             return View(aplicacion);
+        }
+
+        // GET: Aplicaciones/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var aplicacion = await _context.AplicacionesVacunas
+                .FindAsync(id);
+
+            if (aplicacion == null || aplicacion.Anulada)
+                return NotFound();
+
+            await CargarListas();
+
+            return View(aplicacion);
+        }
+
+        // POST: Aplicaciones/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,PacienteId,VacunaId,NumeroDosis,FechaAplicacion,FechaProximaDosis,Observaciones,UsuarioId")]
+            AplicacionVacuna datos)
+        {
+            if (id != datos.Id)
+                return NotFound();
+
+            var aplicacion = await _context.AplicacionesVacunas
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (aplicacion == null || aplicacion.Anulada)
+                return NotFound();
+
+            // Validar fecha
+            if (datos.FechaAplicacion.Date > DateTime.Today)
+            {
+                ModelState.AddModelError(
+                    nameof(datos.FechaAplicacion),
+                    "La fecha de aplicación no puede ser futura.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                bool pacienteExiste = await _context.Pacientes
+                    .AnyAsync(p => p.Id == datos.PacienteId);
+
+                bool vacunaExiste = await _context.Vacunas
+                    .AnyAsync(v => v.Id == datos.VacunaId && v.Activo);
+
+                bool usuarioExiste = await _context.Usuarios
+                    .AnyAsync(u => u.Id == datos.UsuarioId && u.Activo);
+
+                if (!pacienteExiste || !vacunaExiste || !usuarioExiste)
+                {
+                    ModelState.AddModelError("",
+                        "Seleccione un paciente, vacuna y usuario válidos.");
+                }
+                else
+                {
+                    // Comprobar duplicados excluyendo el registro actual
+                    bool duplicado = await _context.AplicacionesVacunas
+                        .AnyAsync(a =>
+                            !a.Anulada &&
+                            a.Id != id &&
+                            a.PacienteId == datos.PacienteId &&
+                            a.VacunaId == datos.VacunaId &&
+                            a.NumeroDosis == datos.NumeroDosis &&
+                            a.FechaAplicacion.Date == datos.FechaAplicacion.Date);
+
+                    if (duplicado)
+                    {
+                        ModelState.AddModelError("",
+                            "Ya existe otra vacunación con el mismo paciente, vacuna, dosis y fecha.");
+                    }
+                    else
+                    {
+                        // Actualizar únicamente los campos permitidos
+                        aplicacion.PacienteId = datos.PacienteId;
+                        aplicacion.VacunaId = datos.VacunaId;
+                        aplicacion.NumeroDosis = datos.NumeroDosis;
+                        aplicacion.FechaAplicacion = datos.FechaAplicacion;
+                        aplicacion.FechaProximaDosis = datos.FechaProximaDosis;
+                        aplicacion.Observaciones = datos.Observaciones;
+                        aplicacion.UsuarioId = datos.UsuarioId;
+
+                        // Conservar la fecha original de registro
+                        await _context.SaveChangesAsync();
+
+                        TempData["Mensaje"] =
+                            "La vacunación fue actualizada correctamente.";
+
+                        return RedirectToAction(nameof(Index));
+                    }
+                }
+            }
+
+            await CargarListas();
+            return View(datos);
+        }
+
+        // GET: Aplicaciones/Anular/5
+        public async Task<IActionResult> Anular(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var aplicacion = await _context.AplicacionesVacunas
+                .Include(a => a.Paciente)
+                .Include(a => a.Vacuna)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (aplicacion == null || aplicacion.Anulada)
+                return NotFound();
+
+            return View(aplicacion);
+        }
+
+        // POST: Aplicaciones/Anular/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Anular(
+            int id,
+            [Bind("MotivoAnulacion")] AplicacionVacuna datos)
+        {
+            var aplicacion = await _context.AplicacionesVacunas
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (aplicacion == null || aplicacion.Anulada)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(datos.MotivoAnulacion))
+            {
+                ModelState.AddModelError(
+                    nameof(datos.MotivoAnulacion),
+                    "Debe indicar el motivo de anulación.");
+
+                await CargarDatosAnulacion(id);
+                return View(aplicacion);
+            }
+
+            if (datos.MotivoAnulacion.Length > 250)
+            {
+                ModelState.AddModelError(
+                    nameof(datos.MotivoAnulacion),
+                    "El motivo no puede superar los 250 caracteres.");
+
+                await CargarDatosAnulacion(id);
+                return View(aplicacion);
+            }
+
+            // Anular sin eliminar físicamente el registro
+            aplicacion.Anulada = true;
+            aplicacion.MotivoAnulacion = datos.MotivoAnulacion.Trim();
+            aplicacion.FechaHoraAnulacion = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensaje"] =
+                "La vacunación fue anulada correctamente.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Aplicaciones/Restaurar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restaurar(int id)
+        {
+            var aplicacion = await _context.AplicacionesVacunas
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (aplicacion == null || !aplicacion.Anulada)
+                return NotFound();
+
+            // Verificar que no exista otra vacunación activa duplicada
+            bool duplicado = await _context.AplicacionesVacunas
+                .AnyAsync(a =>
+                    !a.Anulada &&
+                    a.Id != id &&
+                    a.PacienteId == aplicacion.PacienteId &&
+                    a.VacunaId == aplicacion.VacunaId &&
+                    a.NumeroDosis == aplicacion.NumeroDosis &&
+                    a.FechaAplicacion.Date == aplicacion.FechaAplicacion.Date);
+
+            if (duplicado)
+            {
+                TempData["Error"] =
+                    "No se puede restaurar porque ya existe otra vacunación activa con los mismos datos.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Restaurar sin borrar el motivo ni la fecha de anulación
+            aplicacion.Anulada = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Mensaje"] =
+                "La vacunación fue restaurada correctamente.";
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Aplicaciones/Historial/5
@@ -228,6 +434,17 @@ namespace VacunaSalud.Controllers
                     .ToListAsync(),
                 "Id",
                 "NombreCompleto");
+        }
+
+        // Cargar datos para mostrar el formulario de anulación
+        private async Task CargarDatosAnulacion(int id)
+        {
+            var aplicacion = await _context.AplicacionesVacunas
+                .Include(a => a.Paciente)
+                .Include(a => a.Vacuna)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            ViewBag.Aplicacion = aplicacion;
         }
     }
 }

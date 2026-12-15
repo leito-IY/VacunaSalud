@@ -40,9 +40,21 @@ namespace VacunaSalud.Models
         [Display(Name = "Usuario responsable")]
         public int UsuarioId { get; set; }
 
+        public Usuario? Usuario { get; set; }
+
         [Display(Name = "Fecha y hora de registro")]
         public DateTime FechaHoraRegistro { get; set; }
 
-        public Usuario? Usuario { get; set; }
+        // Estado del registro
+        [Display(Name = "Anulada")]
+        public bool Anulada { get; set; } = false;
+
+        // Información de anulación
+        [StringLength(250)]
+        [Display(Name = "Motivo de anulación")]
+        public string? MotivoAnulacion { get; set; }
+
+        [Display(Name = "Fecha y hora de anulación")]
+        public DateTime? FechaHoraAnulacion { get; set; }
     }
 }

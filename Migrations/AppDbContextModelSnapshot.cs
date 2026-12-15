@@ -30,7 +30,13 @@ namespace VacunaSalud.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Anulada")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("FechaAplicacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraAnulacion")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("FechaHoraRegistro")
@@ -38,6 +44,10 @@ namespace VacunaSalud.Migrations
 
                     b.Property<DateTime?>("FechaProximaDosis")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<int>("NumeroDosis")
                         .HasColumnType("int");
