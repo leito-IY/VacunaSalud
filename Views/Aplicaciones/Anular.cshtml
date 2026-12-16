@@ -1,0 +1,78 @@
+﻿@model VacunaSalud.Models.AplicacionVacuna
+
+@{
+    ViewData["Title"] = "Anular vacunación";
+}
+
+<div class="container mt-4">
+    <h2>Anular vacunación</h2>
+
+    <div class="alert alert-warning">
+        <strong>Atención:</strong> esta acción marcará la vacunación como
+        anulada, pero no eliminará el registro de la base de datos.
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <p>
+                <strong>Paciente:</strong>
+                @Model.Paciente?.nombre @Model.Paciente?.apellido
+            </p>
+
+            <p>
+                <strong>Vacuna:</strong>
+                @Model.Vacuna?.Nombre
+            </p>
+
+            <p>
+                <strong>Número de dosis:</strong>
+                @Model.NumeroDosis
+            </p>
+
+            <p>
+                <strong>Fecha de aplicación:</strong>
+                @Model.FechaAplicacion.ToString("dd/MM/yyyy")
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Anular" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MotivoAnulacion"
+                           class="form-label"></label>
+
+                    <textarea asp-for="MotivoAnulacion"
+                              class="form-control"
+                              rows="3"
+                              maxlength="250"
+                              required
+                              placeholder="Explique el motivo de la anulación"></textarea>
+
+                    <span asp-validation-for="MotivoAnulacion"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-danger">
+                    Confirmar anulación
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Volver
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

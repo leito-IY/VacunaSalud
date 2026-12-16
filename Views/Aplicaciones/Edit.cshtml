@@ -1,0 +1,103 @@
+﻿@model VacunaSalud.Models.AplicacionVacuna
+
+@{
+    ViewData["Title"] = "Editar vacunación";
+}
+
+<div class="container mt-4">
+    <h2>Editar vacunación</h2>
+    <p class="text-muted">Modifique los datos del registro seleccionado.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="PacienteId" class="form-label"></label>
+                    <select asp-for="PacienteId"
+                            asp-items="ViewBag.PacienteId"
+                            class="form-select">
+                        <option value="">Seleccione un paciente</option>
+                    </select>
+                    <span asp-validation-for="PacienteId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="VacunaId" class="form-label"></label>
+                    <select asp-for="VacunaId"
+                            asp-items="ViewBag.VacunaId"
+                            class="form-select">
+                        <option value="">Seleccione una vacuna</option>
+                    </select>
+                    <span asp-validation-for="VacunaId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NumeroDosis" class="form-label"></label>
+                    <input asp-for="NumeroDosis" class="form-control" />
+                    <span asp-validation-for="NumeroDosis"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FechaAplicacion" class="form-label"></label>
+                    <input asp-for="FechaAplicacion"
+                           type="date"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                    <span asp-validation-for="FechaAplicacion"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FechaProximaDosis" class="form-label"></label>
+                    <input asp-for="FechaProximaDosis"
+                           type="date"
+                           class="form-control" />
+                    <span asp-validation-for="FechaProximaDosis"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Observaciones" class="form-label"></label>
+                    <textarea asp-for="Observaciones"
+                              class="form-control"
+                              rows="3"></textarea>
+                    <span asp-validation-for="Observaciones"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="UsuarioId" class="form-label"></label>
+                    <select asp-for="UsuarioId"
+                            asp-items="ViewBag.UsuarioId"
+                            class="form-select">
+                        <option value="">Seleccione un responsable</option>
+                    </select>
+                    <span asp-validation-for="UsuarioId"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Guardar cambios
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
