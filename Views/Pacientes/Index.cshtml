@@ -1,77 +1,121 @@
 @model IEnumerable<VacunaSalud.Models.Paciente>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Pacientes";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string? buscar = ViewBag.Buscar;
+
+    string EdadTexto(DateTime nacimiento)
+    {
+        var hoy = DateTime.Today;
+        int meses = (hoy.Year - nacimiento.Year) * 12 + hoy.Month - nacimiento.Month - (hoy.Day < nacimiento.Day ? 1 : 0);
+        if (meses < 0) meses = 0;
+        return meses < 24 ? $"{meses} meses" : $"{meses / 12} años";
+    }
 }
 
-<h1>Index</h1>
+<div class="vs-page-header">
+    <div>
+        <h1>Pacientes</h1>
+        <p>Registro de pacientes del centro de salud.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Nuevo paciente</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.apellido)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.dni)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.fechaNacimiento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.sexo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.direccion)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.estado)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.apellido)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.dni)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.fechaNacimiento)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.sexo)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.telefono)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.direccion)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.estado)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+<partial name="_Alertas" />
+
+<div class="vs-card vs-card-flush">
+    <form method="get" asp-action="Index" class="d-flex gap-2 p-3 border-bottom">
+        <input type="text" name="buscar" value="@buscar" class="form-control" placeholder="Buscar por nombre, apellido o DNI" />
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        }
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="vs-empty">
+            <i class="bi bi-people"></i>
+            @if (string.IsNullOrWhiteSpace(buscar))
+            {
+                <p class="mb-3">Todavía no hay pacientes registrados.</p>
+                <a class="btn btn-primary" asp-action="Create">Registrar el primer paciente</a>
+            }
+            else
+            {
+                <p class="mb-0">No se encontraron pacientes con ese dato.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-vs">
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>DNI</th>
+                        <th>Edad</th>
+                        <th>Celular</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.nombre @item.apellido</div>
+                                <div class="text-muted small">@(string.IsNullOrWhiteSpace(item.correo) ? "Sin correo" : item.correo)</div>
+                            </td>
+                            <td>@item.dni</td>
+                            <td>@EdadTexto(item.fechaNacimiento)</td>
+                            <td>@item.telefono</td>
+                            <td>
+                                @if (item.estado)
+                                {
+                                    <span class="vs-badge vs-badge-ok">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="vs-badge vs-badge-off">Inactivo</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="vs-actions">
+                                    <a class="vs-icon-btn" asp-action="Edit" asp-route-id="@item.Id" title="Editar" aria-label="Editar @item.nombre"><i class="bi bi-pencil"></i></a>
+                                    <a class="vs-icon-btn" asp-action="Details" asp-route-id="@item.Id" title="Ver detalle" aria-label="Ver detalle de @item.nombre"><i class="bi bi-eye"></i></a>
+                                    <a class="vs-icon-btn danger" asp-action="Delete" asp-route-id="@item.Id" title="Eliminar" aria-label="Eliminar @item.nombre"><i class="bi bi-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (totalPaginas > 1)
+{
+    <nav aria-label="Paginación de pacientes">
+        <ul class="pagination justify-content-center mt-4">
+            <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual - 1)" asp-route-buscar="@buscar">Anterior</a>
+            </li>
+            @for (int i = 1; i <= totalPaginas; i++)
+            {
+                <li class="page-item @(i == paginaActual ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-buscar="@buscar">@i</a>
+                </li>
+            }
+            <li class="page-item @(paginaActual >= totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual + 1)" asp-route-buscar="@buscar">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
 }
-    </tbody>
-</table>

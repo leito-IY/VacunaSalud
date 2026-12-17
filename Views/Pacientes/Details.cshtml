@@ -1,73 +1,51 @@
 @model VacunaSalud.Models.Paciente
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle del paciente";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Paciente</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.nombre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.nombre)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.apellido)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.apellido)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.dni)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.dni)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.fechaNacimiento)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.fechaNacimiento)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.sexo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.sexo)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.telefono)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.telefono)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.direccion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.direccion)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.estado)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.estado)
-        </dd>
-    </dl>
+<div class="vs-page-header">
+    <div>
+        <h1>@Model.nombre @Model.apellido</h1>
+        <p>Datos del paciente.</p>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="vs-card" style="max-width: 720px;">
+    <dl class="row mb-4">
+        <dt class="col-sm-4">DNI</dt>
+        <dd class="col-sm-8">@Model.dni</dd>
+
+        <dt class="col-sm-4">Fecha de nacimiento</dt>
+        <dd class="col-sm-8">@Model.fechaNacimiento.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-4">Sexo</dt>
+        <dd class="col-sm-8">@Model.sexo</dd>
+
+        <dt class="col-sm-4">Celular</dt>
+        <dd class="col-sm-8">@Model.telefono</dd>
+
+        <dt class="col-sm-4">Correo electrónico</dt>
+        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.correo) ? "No registrado" : Model.correo)</dd>
+
+        <dt class="col-sm-4">Dirección</dt>
+        <dd class="col-sm-8">@Model.direccion</dd>
+
+        <dt class="col-sm-4">Estado</dt>
+        <dd class="col-sm-8">
+            @if (Model.estado)
+            {
+                <span class="vs-badge vs-badge-ok">Activo</span>
+            }
+            else
+            {
+                <span class="vs-badge vs-badge-off">Inactivo</span>
+            }
+        </dd>
+    </dl>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver a la lista</a>
+    </div>
 </div>

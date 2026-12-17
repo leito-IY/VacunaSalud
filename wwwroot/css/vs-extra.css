@@ -1,0 +1,15 @@
+/* Estilos adicionales de VacunaSalud: menú por pasos, panel de inicio y paginación */
+.vs-nav-title { margin: 1.1rem .85rem .3rem; font-size: .78rem; font-weight: 700; color: #7fa9a3; }
+
+.vs-stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 1.5rem; }
+.vs-stat { background: #fff; border: 1px solid var(--vs-line); border-radius: var(--vs-radius); padding: 1.25rem 1.4rem; display: flex; align-items: center; gap: 1rem; }
+.vs-stat-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: var(--vs-mint); color: var(--vs-teal); }
+.vs-stat-icon.amber { background: #fdf0d9; color: #8a5a07; }
+.vs-stat-value { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.vs-stat-label { color: var(--vs-muted); font-size: .9rem; margin-top: .2rem; }
+
+.vs-list { list-style: none; margin: 0; padding: 0; }
+.vs-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1.25rem; border-top: 1px solid var(--vs-line); }
+
+.page-link { color: var(--vs-teal); border-radius: 8px; margin: 0 2px; }
+.page-item.active .page-link { background: var(--vs-teal); border-color: var(--vs-teal); color: #fff; }
