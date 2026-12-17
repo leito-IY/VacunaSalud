@@ -1,94 +1,104 @@
-
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using VacunaSalud.Models;
 using VacunaSalud.Data;
+using VacunaSalud.Models;
 
-public class PacientesController : Controller
+namespace VacunaSalud.Controllers
 {
-    private readonly AppDbContext _context;
-
-    public PacientesController(AppDbContext context)
+    public class PacientesController : Controller
     {
-        _context = context;
-    }
+        private readonly AppDbContext _context;
+        private readonly PacienteRepository _pacienteRepository;
 
-    // GET: PACIENTES
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.Pacientes.ToListAsync());
-    }
-
-    // GET: PACIENTES/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null)
+        public PacientesController(AppDbContext context, PacienteRepository pacienteRepository)
         {
-            return NotFound();
+            _context = context;
+            _pacienteRepository = pacienteRepository;
         }
 
-        var paciente = await _context.Pacientes
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (paciente == null)
+        // GET: Pacientes
+        public async Task<IActionResult> Index(int page = 1, string? buscar = null)
         {
-            return NotFound();
+            int pageSize = 5;
+            if (page < 1) page = 1;
+
+            var (pacientes, totalRegistros) = await _pacienteRepository.ObtenerPacientesPaginadosSP(page, pageSize, buscar);
+
+            if (pacientes.Count == 0 && page > 1)
+            {
+                return RedirectToAction(nameof(Index), new { page = 1, buscar });
+            }
+
+            ViewBag.PaginaActual = page;
+            ViewBag.TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize);
+            ViewBag.Buscar = buscar;
+            return View(pacientes);
         }
 
-        return View(paciente);
-    }
-
-    // GET: PACIENTES/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: PACIENTES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,nombre,apellido,dni,fechaNacimiento,sexo,telefono,direccion,estado")] Paciente paciente)
-    {
-        if (ModelState.IsValid)
+        // GET: Pacientes/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
-            _context.Add(paciente);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(paciente);
-    }
+            if (id == null) return NotFound();
 
-    // GET: PACIENTES/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
+            var paciente = await _context.Pacientes.FirstOrDefaultAsync(p => p.Id == id);
+            if (paciente == null) return NotFound();
+
+            return View(paciente);
         }
 
-        var paciente = await _context.Pacientes.FindAsync(id);
-        if (paciente == null)
+        // GET: Pacientes/Create
+        public IActionResult Create()
         {
-            return NotFound();
-        }
-        return View(paciente);
-    }
-
-    // POST: PACIENTES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,nombre,apellido,dni,fechaNacimiento,sexo,telefono,direccion,estado")] Paciente paciente)
-    {
-        if (id != paciente.Id)
-        {
-            return NotFound();
+            return View(new Paciente());
         }
 
-        if (ModelState.IsValid)
+        // POST: Pacientes/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("nombre,apellido,dni,fechaNacimiento,sexo,telefono,correo,direccion,estado")] Paciente paciente)
         {
+            if (!ModelState.IsValid) return View(paciente);
+
+            try
+            {
+                await _pacienteRepository.AgregarPacienteSP(paciente);
+                TempData["Exito"] = "Paciente registrado correctamente.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (SqlException ex) when (ex.Number == 50002)
+            {
+                // Error lanzado por el procedimiento: DNI repetido
+                ModelState.AddModelError(nameof(Paciente.dni), ex.Message);
+                return View(paciente);
+            }
+        }
+
+        // GET: Pacientes/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var paciente = await _context.Pacientes.FindAsync(id);
+            if (paciente == null) return NotFound();
+
+            return View(paciente);
+        }
+
+        // POST: Pacientes/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,nombre,apellido,dni,fechaNacimiento,sexo,telefono,correo,direccion,estado")] Paciente paciente)
+        {
+            if (id != paciente.Id) return NotFound();
+
+            if (await _context.Pacientes.AnyAsync(p => p.dni == paciente.dni && p.Id != paciente.Id))
+            {
+                ModelState.AddModelError(nameof(Paciente.dni), "Ya existe un paciente con ese DNI.");
+            }
+
+            if (!ModelState.IsValid) return View(paciente);
+
             try
             {
                 _context.Update(paciente);
@@ -96,55 +106,51 @@ public class PacientesController : Controller
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!PacienteExists(paciente.Id))
+                if (!PacienteExists(paciente.Id)) return NotFound();
+                throw;
+            }
+
+            TempData["Exito"] = "Datos del paciente actualizados correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Pacientes/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var paciente = await _context.Pacientes.FirstOrDefaultAsync(p => p.Id == id);
+            if (paciente == null) return NotFound();
+
+            return View(paciente);
+        }
+
+        // POST: Pacientes/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var paciente = await _context.Pacientes.FindAsync(id);
+            if (paciente != null)
+            {
+                try
                 {
-                    return NotFound();
+                    _context.Pacientes.Remove(paciente);
+                    await _context.SaveChangesAsync();
+                    TempData["Exito"] = "Paciente eliminado correctamente.";
                 }
-                else
+                catch (DbUpdateException)
                 {
-                    throw;
+                    // El paciente ya tiene vacunaciones registradas
+                    TempData["Error"] = "No se puede eliminar: el paciente tiene vacunaciones registradas. Puedes desactivarlo en su lugar.";
                 }
             }
             return RedirectToAction(nameof(Index));
         }
-        return View(paciente);
-    }
 
-    // GET: PACIENTES/Delete/5
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (id == null)
+        private bool PacienteExists(int id)
         {
-            return NotFound();
+            return _context.Pacientes.Any(e => e.Id == id);
         }
-
-        var paciente = await _context.Pacientes
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (paciente == null)
-        {
-            return NotFound();
-        }
-
-        return View(paciente);
-    }
-
-    // POST: PACIENTES/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
-    {
-        var paciente = await _context.Pacientes.FindAsync(id);
-        if (paciente != null)
-        {
-            _context.Pacientes.Remove(paciente);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool PacienteExists(int? id)
-    {
-        return _context.Pacientes.Any(e => e.Id == id);
     }
 }

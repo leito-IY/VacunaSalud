@@ -1,87 +1,168 @@
-﻿@{
+@using System.Globalization
+@{
     Layout = null;
+    var fecha = DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("es-PE"));
+    fecha = char.ToUpper(fecha[0]) + fecha.Substring(1);
 }
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Iniciar Sesión - VacunaSalud</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://jsdelivr.net">
+    <title>Iniciar sesión - VacunaSalud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
-<body class="login-body">
+<body class="vs-login">
+    <div class="vs-login-shell">
 
-    <div class="card login-card p-4">
-        <div class="card-body">
-            <div class="text-center mb-4">
-                <i class="bi bi-shield-plus login-header-icon"></i>
-                <h3 class="fw-bold text-primary mt-2">VacunaSalud</h3>
-                <p class="text-muted small">Sistema de Gestión de Vacunación</p>
+        <section class="vs-login-hero" aria-label="Presentación del sistema">
+            <div class="vs-brand-row">
+                <span class="vs-brand-mark"><i class="bi bi-shield-plus"></i></span>
+                <span class="vs-brand-text">
+                    <strong>VacunaSalud</strong>
+                    <span>Control de vacunación</span>
+                </span>
             </div>
 
-            <div id="alertaError" class="alert alert-danger d-none" role="alert"></div>
+            <div>
+                <h2 class="vs-hero-title">Cuida la salud de tu comunidad</h2>
+                <p class="vs-hero-text">Registra pacientes, controla las dosis aplicadas y consulta el historial de vacunación desde un solo lugar.</p>
 
-            <form id="formLogin">
-                <div class="mb-3">
-                    <label for="txtUsuario" class="form-label fw-semibold">Usuario</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control" id="txtUsuario" placeholder="Ingrese su usuario" required />
-                    </div>
+                <ul class="vs-feature-list">
+                    <li>
+                        <i class="bi bi-people"></i>
+                        <div><strong>Pacientes organizados</strong><span>Datos validados y búsqueda rápida por DNI.</span></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        <div><strong>Historial de vacunación</strong><span>Cada dosis queda registrada con su fecha y responsable.</span></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-bar-chart-line"></i>
+                        <div><strong>Reportes claros</strong><span>Vacunaciones por periodo y tipo de vacuna.</span></div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="vs-hero-foot">Prototipo académico · Cibertec · Datos de prueba</div>
+        </section>
+
+        <section class="vs-login-panel">
+            <div class="vs-login-card">
+
+                <div class="vs-brand-mobile">
+                    <span class="vs-brand-mark"><i class="bi bi-shield-plus"></i></span>
+                    <strong>VacunaSalud</strong>
                 </div>
 
-                <div class="mb-4">
-                    <label for="txtClave" class="form-label fw-semibold">Contraseña</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password" class="form-control" id="txtClave" placeholder="••••••••" required />
-                    </div>
+                <span class="vs-date-chip"><i class="bi bi-calendar3"></i>@fecha</span>
+                <h1>Iniciar sesión</h1>
+                <p class="vs-sub">Ingresa con tu usuario para continuar.</p>
+
+                <div id="mensajeError" class="vs-alert d-none-vs" role="alert" aria-live="assertive">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span id="textoError"></span>
                 </div>
 
-                <button type="submit" id="btnIngresar" class="btn btn-primary w-100 py-2 fw-semibold">
-                    Ingresar al Sistema
-                </button>
-            </form>
-        </div>
+                <form id="formLogin" novalidate>
+                    <div class="vs-field">
+                        <label for="usuario">Usuario</label>
+                        <div class="vs-input">
+                            <i class="bi bi-person vs-icon"></i>
+                            <input type="text" id="usuario" autocomplete="username" placeholder="Ingresa tu usuario" autofocus />
+                        </div>
+                    </div>
+
+                    <div class="vs-field">
+                        <label for="clave">Contraseña</label>
+                        <div class="vs-input">
+                            <i class="bi bi-lock vs-icon"></i>
+                            <input type="password" id="clave" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
+                            <button type="button" id="verClave" class="vs-toggle-pass" aria-label="Mostrar u ocultar la contraseña">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="botonIngresar" class="vs-btn">
+                        <span id="textoBoton">Ingresar al sistema</span>
+                    </button>
+                </form>
+
+                <p class="vs-login-foot">¿Problemas para ingresar? Comunícate con el administrador del sistema.</p>
+            </div>
+        </section>
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-            $(document).ready(function () {
-                $("#formLogin").on("submit", function (e) {
-                    e.preventDefault();
+        (function () {
+            var form = document.getElementById('formLogin');
+            var usuario = document.getElementById('usuario');
+            var clave = document.getElementById('clave');
+            var boton = document.getElementById('botonIngresar');
+            var textoBoton = document.getElementById('textoBoton');
+            var caja = document.getElementById('mensajeError');
+            var textoError = document.getElementById('textoError');
 
-                    const datos = {
-                        nombreUsuario: $("#txtUsuario").val().trim(),
-                        clave: $("#txtClave").val().trim()
-                    };
+            function mostrarError(msg) {
+                textoError.textContent = msg;
+                caja.classList.remove('d-none-vs');
+            }
 
-                    $("#btnIngresar").prop("disabled", true).text("Validando...");
-                    $("#alertaError").addClass("d-none");
+            function cargando(si) {
+                boton.disabled = si;
+                textoBoton.textContent = si ? 'Ingresando...' : 'Ingresar al sistema';
+                var spin = boton.querySelector('.vs-spinner');
+                if (si && !spin) {
+                    var s = document.createElement('span');
+                    s.className = 'vs-spinner';
+                    boton.insertBefore(s, textoBoton);
+                } else if (!si && spin) {
+                    spin.remove();
+                }
+            }
 
-                    $.ajax({
-                        url: '@Url.Action("Login", "Acceso")',
-                        type: "POST",
-                        contentType: "application/json; charset=utf-8",
-                        data: JSON.stringify(datos),
-                        success: function (respuesta) {
-                            if (respuesta.exito) {
-                                window.location.href = respuesta.url;
-                            } else {
-                                $("#alertaError").text(respuesta.mensaje).removeClass("d-none");
-                                $("#btnIngresar").prop("disabled", false).text("Ingresar al Sistema");
-                            }
-                        },
-                        error: function () {
-                            $("#alertaError").text("Ocurrió un error al comunicarse con el servidor.").removeClass("d-none");
-                            $("#btnIngresar").prop("disabled", false).text("Ingresar al Sistema");
-                        }
-                    });
-                });
+            document.getElementById('verClave').addEventListener('click', function () {
+                var visible = clave.type === 'text';
+                clave.type = visible ? 'password' : 'text';
+                this.querySelector('i').className = visible ? 'bi bi-eye' : 'bi bi-eye-slash';
             });
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                caja.classList.add('d-none-vs');
+
+                var nombreUsuario = usuario.value.trim();
+                if (!nombreUsuario || !clave.value) {
+                    mostrarError('Completa tu usuario y tu contraseña.');
+                    return;
+                }
+
+                cargando(true);
+                try {
+                    var respuesta = await fetch('@Url.Action("Login", "Acceso")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nombreUsuario: nombreUsuario, clave: clave.value })
+                    });
+                    var datos = await respuesta.json();
+
+                    if (datos.exito) {
+                        window.location.href = datos.url;
+                    } else {
+                        mostrarError(datos.mensaje || 'No se pudo iniciar sesión.');
+                        cargando(false);
+                    }
+                } catch (err) {
+                    mostrarError('No se pudo conectar con el servidor. Inténtalo nuevamente.');
+                    cargando(false);
+                }
+            });
+        })();
     </script>
 </body>
 </html>

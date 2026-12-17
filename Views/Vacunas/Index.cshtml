@@ -1,7 +1,10 @@
-﻿@model IEnumerable<VacunaSalud.Models.Vacuna>
+@model IEnumerable<VacunaSalud.Models.Vacuna>
 
 @{
     ViewData["Title"] = "Vacunas";
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string? buscar = ViewBag.Buscar;
 }
 
 <div class="vs-page-header">
@@ -12,13 +15,31 @@
     <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Nueva vacuna</a>
 </div>
 
+<partial name="_Alertas" />
+
 <div class="vs-card vs-card-flush">
+    <form method="get" asp-action="Index" class="d-flex gap-2 p-3 border-bottom">
+        <input type="text" name="buscar" value="@buscar" class="form-control" placeholder="Buscar vacuna por nombre" />
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
+        @if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        }
+    </form>
+
     @if (!Model.Any())
     {
         <div class="vs-empty">
             <i class="bi bi-capsule"></i>
-            <p class="mb-3">Todavía no hay vacunas registradas.</p>
-            <a class="btn btn-primary" asp-action="Create">Registrar la primera vacuna</a>
+            @if (string.IsNullOrWhiteSpace(buscar))
+            {
+                <p class="mb-3">Todavía no hay vacunas registradas.</p>
+                <a class="btn btn-primary" asp-action="Create">Registrar la primera vacuna</a>
+            }
+            else
+            {
+                <p class="mb-0">No se encontraron vacunas con ese nombre.</p>
+            }
         </div>
     }
     else
@@ -63,3 +84,23 @@
         </div>
     }
 </div>
+
+@if (totalPaginas > 1)
+{
+    <nav aria-label="Paginación de vacunas">
+        <ul class="pagination justify-content-center mt-4">
+            <li class="page-item @(paginaActual <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual - 1)" asp-route-buscar="@buscar">Anterior</a>
+            </li>
+            @for (int i = 1; i <= totalPaginas; i++)
+            {
+                <li class="page-item @(i == paginaActual ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-buscar="@buscar">@i</a>
+                </li>
+            }
+            <li class="page-item @(paginaActual >= totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(paginaActual + 1)" asp-route-buscar="@buscar">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}

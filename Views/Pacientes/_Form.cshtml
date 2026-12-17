@@ -1,0 +1,60 @@
+@model VacunaSalud.Models.Paciente
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="nombre" class="form-label"></label>
+        <input asp-for="nombre" class="form-control" placeholder="Ejemplo: María Fernanda" maxlength="50" />
+        <span asp-validation-for="nombre" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="apellido" class="form-label"></label>
+        <input asp-for="apellido" class="form-control" placeholder="Ejemplo: Quispe Huamán" maxlength="50" />
+        <span asp-validation-for="apellido" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="dni" class="form-label"></label>
+        <input asp-for="dni" class="form-control" placeholder="8 dígitos" maxlength="8" inputmode="numeric" data-solo-numeros />
+        <span asp-validation-for="dni" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="fechaNacimiento" class="form-label"></label>
+        <input asp-for="fechaNacimiento" class="form-control" type="date" min="1900-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="fechaNacimiento" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="sexo" class="form-label"></label>
+        <select asp-for="sexo" class="form-select">
+            <option value="">Seleccione</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+        </select>
+        <span asp-validation-for="sexo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="telefono" class="form-label"></label>
+        <input asp-for="telefono" class="form-control" placeholder="9XXXXXXXX" maxlength="9" inputmode="numeric" data-solo-numeros />
+        <span asp-validation-for="telefono" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="correo" class="form-label"></label>
+        <input asp-for="correo" class="form-control" type="email" placeholder="nombre@correo.com" />
+        <span asp-validation-for="correo" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="direccion" class="form-label"></label>
+        <input asp-for="direccion" class="form-control" placeholder="Calle, número y distrito" />
+        <span asp-validation-for="direccion" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="estado" class="form-check-input" role="switch" />
+            <label asp-for="estado" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
