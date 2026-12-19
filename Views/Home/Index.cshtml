@@ -1,4 +1,5 @@
 @using System.Globalization
+@using System.Security.Claims
 @using Microsoft.EntityFrameworkCore
 @using VacunaSalud.Data
 @using VacunaSalud.Models
@@ -8,39 +9,92 @@
 
     var ahora = DateTime.Now;
     var hoy = ahora.Date;
+    var manana = hoy.AddDays(1);
+    var limite = hoy.AddDays(7);
     var saludo = ahora.Hour < 12 ? "Buenos días" : ahora.Hour < 19 ? "Buenas tardes" : "Buenas noches";
     var primerNombre = (User.Identity?.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
     var fecha = ahora.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("es-PE"));
     fecha = char.ToUpper(fecha[0]) + fecha.Substring(1);
 
-    var aplicaciones = Db.Set<AplicacionVacuna>().AsNoTracking();
+    var esAdmin = User.IsInRole("Administrador");
+    int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var miId);
+
+    // Solo vacunaciones NO anuladas
+    var vigentes = Db.Set<AplicacionVacuna>().AsNoTracking().Where(a => !a.Anulada);
+    // Admin ve todo; el personal de salud ve solo lo suyo
+    var mias = esAdmin ? vigentes : vigentes.Where(a => a.UsuarioId == miId);
 
     var totalPacientes = await Db.Pacientes.AsNoTracking().CountAsync(p => p.estado);
-    var totalVacunas = await Db.Vacunas.AsNoTracking().CountAsync(v => v.Activo);
-    var totalAplicaciones = await aplicaciones.CountAsync();
-    var proximasSemana = await aplicaciones.CountAsync(a => a.FechaProximaDosis != null
-                                                           && a.FechaProximaDosis >= hoy
-                                                           && a.FechaProximaDosis <= hoy.AddDays(7));
+    var aplicadasHoy = await mias.CountAsync(a => a.FechaAplicacion >= hoy && a.FechaAplicacion < manana);
 
-    var proximas = await aplicaciones
-        .Include(a => a.Paciente).Include(a => a.Vacuna)
-        .Where(a => a.FechaProximaDosis != null && a.FechaProximaDosis >= hoy)
-        .OrderBy(a => a.FechaProximaDosis).Take(5).ToListAsync();
+    // Dosis pendientes: tienen próxima fecha y el paciente NO recibió ya una dosis mayor de esa vacuna
+    var pendientes = vigentes.Where(a => a.FechaProximaDosis != null
+        && !vigentes.Any(b => b.PacienteId == a.PacienteId && b.VacunaId == a.VacunaId && b.NumeroDosis > a.NumeroDosis));
 
-    var ultimas = await aplicaciones
+    var vencidas = await pendientes.CountAsync(a => a.FechaProximaDosis < hoy);
+    var proximas7 = await pendientes.CountAsync(a => a.FechaProximaDosis >= hoy && a.FechaProximaDosis <= limite);
+
+    var listaPendientes = await pendientes
         .Include(a => a.Paciente).Include(a => a.Vacuna)
-        .OrderByDescending(a => a.FechaAplicacion).Take(5).ToListAsync();
+        .Where(a => a.FechaProximaDosis <= limite)
+        .OrderBy(a => a.FechaProximaDosis)
+        .Take(6).ToListAsync();
+
+    var recientes = await mias
+        .Include(a => a.Paciente).Include(a => a.Vacuna)
+        .OrderByDescending(a => a.FechaHoraRegistro)
+        .Take(5).ToListAsync();
+
+    // Solo administrador
+    var soportePendiente = esAdmin ? await Db.MensajesSoporte.CountAsync(m => !m.Atendido) : 0;
+    var porVacuna = new List<(string Nombre, int Total)>();
+    if (esAdmin)
+    {
+        var datos = await vigentes
+            .GroupBy(a => a.Vacuna!.Nombre)
+            .Select(g => new { Nombre = g.Key, Total = g.Count() })
+            .OrderByDescending(x => x.Total).Take(5).ToListAsync();
+        porVacuna = datos.Select(x => (x.Nombre, x.Total)).ToList();
+    }
+    var maxVacuna = porVacuna.Any() ? porVacuna.Max(x => x.Total) : 1;
 }
 
 <div class="vs-page-header">
     <div>
         <h1>@saludo@(string.IsNullOrEmpty(primerNombre) ? "" : ", " + primerNombre)</h1>
-        <p><i class="bi bi-calendar3 me-1"></i>@fecha</p>
+        <p><i class="bi bi-calendar3 me-1"></i>@fecha · @(esAdmin ? "Administrador" : "Personal de salud")</p>
     </div>
-    <a class="btn btn-primary" asp-controller="Aplicaciones" asp-action="Index">
-        <i class="bi bi-clipboard2-pulse me-1"></i>Registrar vacunación
-    </a>
 </div>
+
+<section class="vs-hero-search">
+    <h2><i class="bi bi-search me-2"></i>¿A quién vas a atender?</h2>
+    <form method="get" asp-controller="Pacientes" asp-action="Index">
+        <input type="text" name="buscar" placeholder="Buscar paciente por DNI, nombre o apellido" autocomplete="off" />
+        <button type="submit">Buscar paciente</button>
+    </form>
+</section>
+
+<section class="vs-quick" aria-label="Accesos rápidos">
+    <a asp-controller="Aplicaciones" asp-action="Index">
+        <span class="vs-quick-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+        <span><strong>Registrar vacunación</strong><small>Aplicar una dosis</small></span>
+    </a>
+    <a asp-controller="Pacientes" asp-action="Create">
+        <span class="vs-quick-icon"><i class="bi bi-person-plus"></i></span>
+        <span><strong>Nuevo paciente</strong><small>Registrar datos</small></span>
+    </a>
+    @if (esAdmin)
+    {
+        <a asp-controller="Reportes" asp-action="Index">
+            <span class="vs-quick-icon"><i class="bi bi-bar-chart-line"></i></span>
+            <span><strong>Reportes</strong><small>Por periodo y vacuna</small></span>
+        </a>
+        <a asp-controller="Soporte" asp-action="Index">
+            <span class="vs-quick-icon amber"><i class="bi bi-headset"></i></span>
+            <span><strong>Soporte</strong><small>@soportePendiente mensaje(s) pendiente(s)</small></span>
+        </a>
+    }
+</section>
 
 <section class="vs-stats" aria-label="Resumen">
     <div class="vs-stat">
@@ -53,22 +107,22 @@
     <div class="vs-stat">
         <span class="vs-stat-icon"><i class="bi bi-capsule"></i></span>
         <div>
-            <div class="vs-stat-value">@totalVacunas</div>
-            <div class="vs-stat-label">Vacunas disponibles</div>
-        </div>
-    </div>
-    <div class="vs-stat">
-        <span class="vs-stat-icon"><i class="bi bi-clipboard2-pulse"></i></span>
-        <div>
-            <div class="vs-stat-value">@totalAplicaciones</div>
-            <div class="vs-stat-label">Vacunaciones registradas</div>
+            <div class="vs-stat-value">@aplicadasHoy</div>
+            <div class="vs-stat-label">@(esAdmin ? "Vacunaciones de hoy" : "Mis vacunaciones de hoy")</div>
         </div>
     </div>
     <div class="vs-stat">
         <span class="vs-stat-icon amber"><i class="bi bi-bell"></i></span>
         <div>
-            <div class="vs-stat-value">@proximasSemana</div>
+            <div class="vs-stat-value">@proximas7</div>
             <div class="vs-stat-label">Dosis en los próximos 7 días</div>
+        </div>
+    </div>
+    <div class="vs-stat">
+        <span class="vs-stat-icon red"><i class="bi bi-exclamation-circle"></i></span>
+        <div>
+            <div class="vs-stat-value">@vencidas</div>
+            <div class="vs-stat-label">Dosis vencidas</div>
         </div>
     </div>
 </section>
@@ -76,36 +130,50 @@
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="vs-card vs-card-flush h-100">
-            <div class="p-3 fw-bold">Próximas dosis referenciales</div>
-            @if (!proximas.Any())
+            <div class="p-3 fw-bold">Dosis pendientes</div>
+            @if (!listaPendientes.Any())
             {
                 <div class="vs-empty">
                     <i class="bi bi-calendar-check"></i>
-                    <p class="mb-0">No hay dosis programadas.</p>
+                    <p class="mb-0">No hay dosis pendientes esta semana.</p>
                 </div>
             }
             else
             {
                 <ul class="vs-list">
-                    @foreach (var a in proximas)
+                    @foreach (var a in listaPendientes)
                     {
+                        var d = a.FechaProximaDosis!.Value.Date;
+                        var dias = (d - hoy).Days;
                         <li>
                             <div>
                                 <div class="fw-semibold">@a.Paciente?.nombre @a.Paciente?.apellido</div>
-                                <div class="text-muted small">@a.Vacuna?.Nombre</div>
+                                <div class="text-muted small">@a.Vacuna?.Nombre · dosis @(a.NumeroDosis + 1) · @d.ToString("dd/MM/yyyy")</div>
                             </div>
-                            <span class="vs-badge vs-badge-warn">@a.FechaProximaDosis?.ToString("dd/MM/yyyy")</span>
+                            @if (dias < 0)
+                            {
+                                <span class="vs-tag vs-tag-red">Vencida</span>
+                            }
+                            else if (dias == 0)
+                            {
+                                <span class="vs-tag vs-tag-amber">Hoy</span>
+                            }
+                            else
+                            {
+                                <span class="vs-tag vs-tag-green">En @dias día(s)</span>
+                            }
                         </li>
                     }
                 </ul>
             }
+            <div class="vs-note"><i class="bi bi-info-circle me-1"></i>Las fechas de próxima dosis son referenciales.</div>
         </div>
     </div>
 
     <div class="col-lg-6">
         <div class="vs-card vs-card-flush h-100">
-            <div class="p-3 fw-bold">Últimas vacunaciones</div>
-            @if (!ultimas.Any())
+            <div class="p-3 fw-bold">@(esAdmin ? "Últimas vacunaciones" : "Mi actividad reciente")</div>
+            @if (!recientes.Any())
             {
                 <div class="vs-empty">
                     <i class="bi bi-clipboard2-pulse"></i>
@@ -115,18 +183,43 @@
             else
             {
                 <ul class="vs-list">
-                    @foreach (var a in ultimas)
+                    @foreach (var a in recientes)
                     {
                         <li>
                             <div>
                                 <div class="fw-semibold">@a.Paciente?.nombre @a.Paciente?.apellido</div>
                                 <div class="text-muted small">@a.Vacuna?.Nombre · dosis @a.NumeroDosis</div>
                             </div>
-                            <span class="text-muted small">@a.FechaAplicacion.ToString("dd/MM/yyyy")</span>
+                            <span class="text-muted small">@a.FechaHoraRegistro.ToString("dd/MM/yyyy HH:mm")</span>
                         </li>
                     }
                 </ul>
             }
         </div>
     </div>
+
+    @if (esAdmin)
+    {
+        <div class="col-12">
+            <div class="vs-card">
+                <div class="fw-bold mb-3">Vacunas más aplicadas</div>
+                @if (!porVacuna.Any())
+                {
+                    <p class="text-muted mb-0">Aún no hay datos para mostrar.</p>
+                }
+                else
+                {
+                    foreach (var v in porVacuna)
+                    {
+                        var ancho = (int)Math.Round(v.Total * 100.0 / maxVacuna);
+                        <div class="vs-bar-row">
+                            <span class="vs-bar-name">@v.Nombre</span>
+                            <div class="vs-bar-track"><div class="vs-bar-fill" style="width:@(ancho)%"></div></div>
+                            <span class="vs-bar-num">@v.Total</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
 </div>

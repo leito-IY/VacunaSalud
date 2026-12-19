@@ -1,0 +1,64 @@
+﻿@model List<VacunaSalud.Models.MensajeSoporte>
+@{
+    ViewData["Title"] = "Soporte";
+    var pendientes = Model.Count(m => !m.Atendido);
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Soporte</h1>
+        <p class="text-muted mb-0">Mensajes enviados desde la pantalla de inicio de sesión.</p>
+    </div>
+    <span class="badge fs-6 @(pendientes > 0 ? "text-bg-warning" : "text-bg-success")">
+        <i class="bi bi-inbox"></i> @pendientes pendiente(s)
+    </span>
+</div>
+
+<partial name="_Alertas" />
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body text-center text-muted py-5">
+            <i class="bi bi-inbox fs-1"></i>
+            <p class="mb-0 mt-2">Todavía no hay mensajes de soporte.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var m in Model)
+        {
+            <div class="card @(m.Atendido ? "" : "border-warning")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div>
+                            <strong>@m.Nombre</strong>
+                            <a href="mailto:@m.Correo" class="ms-2">@m.Correo</a>
+                        </div>
+                        <small class="text-muted">@m.FechaEnvio.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+
+                    <span class="badge text-bg-light border mt-2">@m.Motivo</span>
+                    <p class="mt-2 mb-3">@m.Mensaje</p>
+
+                    @if (m.Atendido)
+                    {
+                        <span class="badge text-bg-success">
+                            <i class="bi bi-check2-circle"></i> Atendido el @m.FechaAtencion?.ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                    }
+                    else
+                    {
+                        <form asp-action="MarcarAtendido" asp-route-id="@m.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check2"></i> Marcar como atendido
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -5,16 +5,21 @@ using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Security.Claims;
 using VacunaSalud.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using VacunaSalud.Data;
 
 namespace VacunaSalud.Controllers
 {
     public class AccesoController : Controller
     {
         private readonly string _cadenaSql;
+        private readonly AppDbContext _context;
 
-        public AccesoController(IConfiguration config)
+        public AccesoController(IConfiguration config, AppDbContext context)
         {
             _cadenaSql = config.GetConnectionString("DefaultConnection")!;
+            _context = context;
         }
 
         [HttpGet]
@@ -75,6 +80,38 @@ namespace VacunaSalud.Controllers
             {
                 return Json(new { exito = false, mensaje = "Error de conexión: " + ex.Message });
             }
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> EnviarSoporte([FromBody] MensajeSoporte modelo)
+        {
+            if (!ModelState.IsValid)
+            {
+                var primerError = ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
+                return Json(new { exito = false, mensaje = primerError });
+            }
+
+            var correo = modelo.Correo.Trim().ToLower();
+
+            // Límite simple: máximo 3 mensajes por correo en la última hora
+            var recientes = await _context.MensajesSoporte
+                .CountAsync(m => m.Correo == correo && m.FechaEnvio > DateTime.Now.AddHours(-1));
+            if (recientes >= 3)
+                return Json(new { exito = false, mensaje = "Ya enviaste varios mensajes. Espera un momento antes de enviar otro." });
+
+            // Se crea un objeto nuevo para guardar solo los campos permitidos
+            _context.MensajesSoporte.Add(new MensajeSoporte
+            {
+                Nombre = modelo.Nombre.Trim(),
+                Correo = correo,
+                Motivo = modelo.Motivo,
+                Mensaje = modelo.Mensaje.Trim(),
+                FechaEnvio = DateTime.Now,
+                Atendido = false
+            });
+            await _context.SaveChangesAsync();
+
+            return Json(new { exito = true, mensaje = "Tu mensaje fue enviado. El administrador te contactará pronto." });
         }
 
         public async Task<IActionResult> Salir()

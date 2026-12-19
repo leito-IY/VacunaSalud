@@ -93,9 +93,61 @@
                     </button>
                 </form>
 
-                <p class="vs-login-foot">¿Problemas para ingresar? Comunícate con el administrador del sistema.</p>
+                <div class="vs-login-foot">
+                    ¿Problemas para ingresar?
+                    <button type="button" id="abrirSoporte" class="vs-link-btn">
+                        <i class="bi bi-headset"></i> Contactar soporte
+                    </button>
+                </div>
             </div>
         </section>
+    </div>
+    <div id="modalSoporte" class="vs-modal d-none-vs" role="dialog" aria-modal="true" aria-labelledby="tituloSoporte">
+        <div class="vs-modal-card">
+            <button type="button" id="cerrarSoporte" class="vs-modal-close" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+            <span class="vs-modal-icon"><i class="bi bi-headset"></i></span>
+            <h2 id="tituloSoporte">Contactar soporte</h2>
+            <p class="vs-sub">Cuéntanos tu problema y el administrador te responderá por correo.</p>
+
+            <div id="alertaSoporte" class="vs-alert d-none-vs" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i><span id="textoAlertaSoporte"></span>
+            </div>
+
+            <form id="formSoporte" novalidate>
+                <div class="vs-field">
+                    <label for="spNombre">Nombre completo</label>
+                    <div class="vs-input">
+                        <i class="bi bi-person vs-icon"></i>
+                        <input type="text" id="spNombre" maxlength="80" placeholder="Tu nombre" />
+                    </div>
+                </div>
+                <div class="vs-field">
+                    <label for="spCorreo">Correo de contacto</label>
+                    <div class="vs-input">
+                        <i class="bi bi-envelope vs-icon"></i>
+                        <input type="email" id="spCorreo" maxlength="100" placeholder="nombre@correo.com" />
+                    </div>
+                </div>
+                <div class="vs-field">
+                    <label for="spMotivo">Motivo</label>
+                    <div class="vs-input">
+                        <i class="bi bi-list-ul vs-icon"></i>
+                        <select id="spMotivo">
+                            <option value="">Selecciona un motivo</option>
+                            <option>Olvidé mi contraseña</option>
+                            <option>Mi cuenta está inactiva o bloqueada</option>
+                            <option>Necesito una cuenta nueva</option>
+                            <option>Otro problema</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="vs-field">
+                    <label for="spMensaje">Mensaje</label>
+                    <textarea id="spMensaje" class="vs-textarea" rows="4" maxlength="500" placeholder="Describe tu problema (mínimo 10 caracteres)"></textarea>
+                </div>
+                <button type="submit" id="botonSoporte" class="vs-btn"><span id="textoBotonSoporte">Enviar mensaje</span></button>
+            </form>
+        </div>
     </div>
 
     <script>
@@ -163,6 +215,58 @@
                 }
             });
         })();
+    </script>
+    <script>
+            (function () {
+                var modal = document.getElementById('modalSoporte');
+                var form = document.getElementById('formSoporte');
+                var alerta = document.getElementById('alertaSoporte');
+                var textoAlerta = document.getElementById('textoAlertaSoporte');
+                var boton = document.getElementById('botonSoporte');
+                var textoBoton = document.getElementById('textoBotonSoporte');
+
+                function abrir() { modal.classList.remove('d-none-vs'); document.getElementById('spNombre').focus(); }
+                function cerrar() { modal.classList.add('d-none-vs'); alerta.classList.add('d-none-vs'); }
+                function avisar(msg, ok) {
+                    textoAlerta.textContent = msg;
+                    alerta.classList.toggle('vs-alert-ok', !!ok);
+                    alerta.classList.remove('d-none-vs');
+                }
+
+                document.getElementById('abrirSoporte').addEventListener('click', abrir);
+                document.getElementById('cerrarSoporte').addEventListener('click', cerrar);
+                modal.addEventListener('click', function (e) { if (e.target === modal) cerrar(); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    alerta.classList.add('d-none-vs');
+                    boton.disabled = true;
+                    textoBoton.textContent = 'Enviando...';
+                    try {
+                        var r = await fetch('@Url.Action("EnviarSoporte", "Acceso")', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                nombre: document.getElementById('spNombre').value,
+                                correo: document.getElementById('spCorreo').value,
+                                motivo: document.getElementById('spMotivo').value,
+                                mensaje: document.getElementById('spMensaje').value
+                            })
+                        });
+                        var d = await r.json();
+                        avisar(d.mensaje, d.exito);
+                        if (d.exito) {
+                            form.reset();
+                            setTimeout(cerrar, 2500);
+                        }
+                    } catch (err) {
+                        avisar('No se pudo enviar el mensaje. Inténtalo nuevamente.', false);
+                    }
+                    boton.disabled = false;
+                    textoBoton.textContent = 'Enviar mensaje';
+                });
+            })();
     </script>
 </body>
 </html>

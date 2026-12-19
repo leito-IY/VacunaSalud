@@ -1,10 +1,17 @@
 @model IEnumerable<VacunaSalud.Models.Vacuna>
+@using Microsoft.EntityFrameworkCore
+@using VacunaSalud.Data
+@inject AppDbContext Db
 
 @{
     ViewData["Title"] = "Vacunas";
     int paginaActual = ViewBag.PaginaActual;
     int totalPaginas = ViewBag.TotalPaginas;
     string? buscar = ViewBag.Buscar;
+
+    var totalVacunas = await Db.Vacunas.AsNoTracking().CountAsync();
+    var activas = await Db.Vacunas.AsNoTracking().CountAsync(v => v.Activo);
+    var inactivas = totalVacunas - activas;
 }
 
 <div class="vs-page-header">
@@ -17,8 +24,14 @@
 
 <partial name="_Alertas" />
 
-<div class="vs-card vs-card-flush">
-    <form method="get" asp-action="Index" class="d-flex gap-2 p-3 border-bottom">
+<section class="vs-mini-stats">
+    <div class="vs-mini"><i class="bi bi-capsule"></i><div><strong>@totalVacunas</strong><span>En el catálogo</span></div></div>
+    <div class="vs-mini ok"><i class="bi bi-check-circle"></i><div><strong>@activas</strong><span>Activas</span></div></div>
+    <div class="vs-mini off"><i class="bi bi-pause-circle"></i><div><strong>@inactivas</strong><span>Inactivas</span></div></div>
+</section>
+
+<div class="vs-card mb-3">
+    <form method="get" asp-action="Index" class="d-flex gap-2">
         <input type="text" name="buscar" value="@buscar" class="form-control" placeholder="Buscar vacuna por nombre" />
         <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
         @if (!string.IsNullOrWhiteSpace(buscar))
@@ -26,64 +39,51 @@
             <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
         }
     </form>
-
-    @if (!Model.Any())
-    {
-        <div class="vs-empty">
-            <i class="bi bi-capsule"></i>
-            @if (string.IsNullOrWhiteSpace(buscar))
-            {
-                <p class="mb-3">Todavía no hay vacunas registradas.</p>
-                <a class="btn btn-primary" asp-action="Create">Registrar la primera vacuna</a>
-            }
-            else
-            {
-                <p class="mb-0">No se encontraron vacunas con ese nombre.</p>
-            }
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-vs">
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Descripción</th>
-                        <th>Estado</th>
-                        <th class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@item.Nombre</td>
-                            <td>@item.Descripcion</td>
-                            <td>
-                                @if (item.Activo)
-                                {
-                                    <span class="vs-badge vs-badge-ok">Activa</span>
-                                }
-                                else
-                                {
-                                    <span class="vs-badge vs-badge-off">Inactiva</span>
-                                }
-                            </td>
-                            <td>
-                                <div class="vs-actions">
-                                    <a class="vs-icon-btn" asp-action="Edit" asp-route-id="@item.Id" title="Editar" aria-label="Editar @item.Nombre"><i class="bi bi-pencil"></i></a>
-                                    <a class="vs-icon-btn" asp-action="Details" asp-route-id="@item.Id" title="Ver detalle" aria-label="Ver detalle de @item.Nombre"><i class="bi bi-eye"></i></a>
-                                    <a class="vs-icon-btn danger" asp-action="Delete" asp-route-id="@item.Id" title="Eliminar" aria-label="Eliminar @item.Nombre"><i class="bi bi-trash"></i></a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
 </div>
+
+@if (!Model.Any())
+{
+    <div class="vs-card vs-empty">
+        <i class="bi bi-capsule"></i>
+        @if (string.IsNullOrWhiteSpace(buscar))
+        {
+            <p class="mb-3">Todavía no hay vacunas registradas.</p>
+            <a class="btn btn-primary" asp-action="Create">Registrar la primera vacuna</a>
+        }
+        else
+        {
+            <p class="mb-0">No se encontraron vacunas con ese nombre.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="vs-vac-grid">
+        @foreach (var item in Model)
+        {
+            <article class="vs-vac-card vs-c@(item.Id % 5) @(item.Activo ? "" : "is-off")">
+                <div class="vs-vac-top">
+                    <span class="vs-vac-icon"><i class="bi bi-capsule-pill"></i></span>
+                    @if (item.Activo)
+                    {
+                        <span class="vs-badge vs-badge-ok">Activa</span>
+                    }
+                    else
+                    {
+                        <span class="vs-badge vs-badge-off">Inactiva</span>
+                    }
+                </div>
+                <h3>@item.Nombre</h3>
+                <p>@(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción." : item.Descripcion)</p>
+                <div class="vs-actions">
+                    <a class="vs-icon-btn" asp-action="Edit" asp-route-id="@item.Id" title="Editar" aria-label="Editar @item.Nombre"><i class="bi bi-pencil"></i></a>
+                    <a class="vs-icon-btn" asp-action="Details" asp-route-id="@item.Id" title="Ver detalle" aria-label="Ver detalle de @item.Nombre"><i class="bi bi-eye"></i></a>
+                    <a class="vs-icon-btn danger" asp-action="Delete" asp-route-id="@item.Id" title="Eliminar" aria-label="Eliminar @item.Nombre"><i class="bi bi-trash"></i></a>
+                </div>
+            </article>
+        }
+    </div>
+}
 
 @if (totalPaginas > 1)
 {

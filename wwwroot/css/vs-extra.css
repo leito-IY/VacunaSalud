@@ -13,3 +13,356 @@
 
 .page-link { color: var(--vs-teal); border-radius: 8px; margin: 0 2px; }
 .page-item.active .page-link { background: var(--vs-teal); border-color: var(--vs-teal); color: #fff; }
+.vs-hero-search {
+    background: linear-gradient(135deg, #0e5f5b, #08302e);
+    border-radius: 18px;
+    padding: 22px 24px;
+    color: #fff;
+    margin-bottom: 18px;
+}
+
+    .vs-hero-search h2 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0 0 12px;
+    }
+
+    .vs-hero-search form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .vs-hero-search input {
+        flex: 1 1 260px;
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-family: inherit;
+        font-size: 1rem;
+        outline: 0;
+    }
+
+    .vs-hero-search button {
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 22px;
+        background: #f2a93b;
+        color: #08302e;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+        .vs-hero-search button:hover {
+            filter: brightness(1.05);
+        }
+
+.vs-quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+    .vs-quick a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid #dfe8e6;
+        border-radius: 14px;
+        padding: 14px 16px;
+        text-decoration: none;
+        color: #08302e;
+        transition: transform .15s, box-shadow .15s;
+    }
+
+        .vs-quick a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(8, 48, 46, .10);
+        }
+
+    .vs-quick strong {
+        display: block;
+        font-size: .98rem;
+    }
+
+    .vs-quick small {
+        color: #5b6b6a;
+    }
+
+.vs-quick-icon {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #e4f1ee;
+    color: #0e5f5b;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+    .vs-quick-icon.amber {
+        background: #fdf0d6;
+        color: #b9770e;
+    }
+
+.vs-stat-icon.red {
+    background: #fde4e4;
+    color: #c0392b;
+}
+
+.vs-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.vs-tag-red {
+    background: #fde4e4;
+    color: #b03030;
+}
+
+.vs-tag-amber {
+    background: #fdf0d6;
+    color: #a86a00;
+}
+
+.vs-tag-green {
+    background: #e4f1ee;
+    color: #0e5f5b;
+}
+
+.vs-note {
+    padding: 12px 16px;
+    font-size: .82rem;
+    color: #5b6b6a;
+    border-top: 1px solid #edf2f1;
+}
+
+.vs-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.vs-bar-name {
+    width: 130px;
+    font-weight: 600;
+    font-size: .92rem;
+}
+
+.vs-bar-track {
+    flex: 1;
+    height: 12px;
+    background: #e4f1ee;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.vs-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0e5f5b, #2a9d8f);
+    border-radius: 999px;
+}
+
+.vs-bar-num {
+    width: 30px;
+    text-align: right;
+    font-weight: 700;
+}
+
+/* Contadores pequeños de cada módulo */
+.vs-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.vs-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #dfe8e6;
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+    .vs-mini > i {
+        display: inline-flex;
+        width: 42px;
+        height: 42px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #e4f1ee;
+        color: #0e5f5b;
+        font-size: 1.2rem;
+    }
+
+    .vs-mini.ok > i {
+        background: #e1f3e6;
+        color: #1f7a3d;
+    }
+
+    .vs-mini.off > i {
+        background: #eef0f0;
+        color: #6b7776;
+    }
+
+    .vs-mini strong {
+        display: block;
+        font-size: 1.4rem;
+        line-height: 1.1;
+        color: #08302e;
+    }
+
+    .vs-mini span {
+        color: #5b6b6a;
+        font-size: .85rem;
+    }
+
+/* Tarjetas de vacunas */
+.vs-vac-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.vs-vac-card {
+    --c: #0e5f5b;
+    --bg: #e4f1ee;
+    position: relative;
+    background: #fff;
+    border: 1px solid #dfe8e6;
+    border-top: 4px solid var(--c);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    transition: transform .15s, box-shadow .15s;
+}
+
+    .vs-vac-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(8, 48, 46, .12);
+    }
+
+    .vs-vac-card.is-off {
+        opacity: .65;
+        border-top-color: #b8c2c1;
+    }
+
+.vs-vac-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.vs-vac-icon {
+    display: inline-flex;
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: var(--bg);
+    color: var(--c);
+    font-size: 1.4rem;
+}
+
+.vs-vac-card h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #08302e;
+    margin: 0 0 6px;
+}
+
+.vs-vac-card p {
+    color: #5b6b6a;
+    font-size: .9rem;
+    flex: 1;
+    margin: 0 0 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.vs-vac-card .vs-actions {
+    justify-content: flex-end;
+}
+
+.vs-c0 {
+    --c: #0e5f5b;
+    --bg: #e4f1ee;
+}
+
+.vs-c1 {
+    --c: #2563b8;
+    --bg: #e3edfb;
+}
+
+.vs-c2 {
+    --c: #b9770e;
+    --bg: #fdf0d6;
+}
+
+.vs-c3 {
+    --c: #7a3fb0;
+    --bg: #efe5f8;
+}
+
+.vs-c4 {
+    --c: #c0392b;
+    --bg: #fde4e4;
+}
+
+/* Pacientes */
+.vs-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vs-avatar-lg {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: .9rem;
+    flex-shrink: 0;
+}
+
+    .vs-avatar-lg.f {
+        background: #fde4ef;
+        color: #b02a68;
+    }
+
+    .vs-avatar-lg.m {
+        background: #e3edfb;
+        color: #2563b8;
+    }
+
+.vs-chip {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #e4f1ee;
+    color: #0e5f5b;
+    font-size: .82rem;
+    font-weight: 700;
+}
