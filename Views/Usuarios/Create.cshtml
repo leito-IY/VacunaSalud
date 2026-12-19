@@ -1,0 +1,52 @@
+﻿@model VacunaSalud.Models.UsuarioCrearViewModel
+@{
+    ViewData["Title"] = "Nuevo usuario";
+    var roles = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Roles;
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>Nuevo usuario</h1>
+        <p>Crea una cuenta de acceso y asígnale un rol.</p>
+    </div>
+</div>
+
+<div class="vs-card" style="max-width: 760px;">
+    <form asp-action="Create" method="post" autocomplete="off">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="NombreCompleto" class="form-label fw-semibold"></label>
+                <input asp-for="NombreCompleto" class="form-control" placeholder="Ej: Carla Rojas Díaz" />
+                <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="NombreUsuario" class="form-label fw-semibold"></label>
+                <input asp-for="NombreUsuario" class="form-control" placeholder="Ej: carla.rojas" />
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RolId" class="form-label fw-semibold"></label>
+                <select asp-for="RolId" asp-items="roles" class="form-select">
+                    <option value="">Selecciona un rol</option>
+                </select>
+                <span asp-validation-for="RolId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6"></div>
+            <div class="col-md-6">
+                <label asp-for="Clave" class="form-label fw-semibold"></label>
+                <input asp-for="Clave" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Clave" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmarClave" class="form-label fw-semibold"></label>
+                <input asp-for="ConfirmarClave" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmarClave" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Crear usuario</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</div>

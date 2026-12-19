@@ -63,6 +63,7 @@
                 @if (esAdmin)
                 {
                     <li class="vs-nav-title">3. Administración</li>
+                    <li><a class="@Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-person-badge"></i>Usuarios</a></li>
                     <li><a class="@Activo("Soporte")" asp-controller="Soporte" asp-action="Index"><i class="bi bi-headset"></i>Soporte</a></li>
                 }
             </ul>

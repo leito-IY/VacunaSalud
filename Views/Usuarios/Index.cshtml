@@ -1,0 +1,91 @@
+﻿@model List<VacunaSalud.Models.Usuario>
+@{
+    ViewData["Title"] = "Usuarios";
+    int miId = ViewBag.MiId;
+    var activos = Model.Count(u => u.Activo);
+
+    string Iniciales(string nombre)
+    {
+        var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var a = partes.Length > 0 ? partes[0][0].ToString() : "";
+        var b = partes.Length > 1 ? partes[1][0].ToString() : "";
+        return (a + b).ToUpper();
+    }
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>Usuarios</h1>
+        <p>Personas con acceso al sistema y su rol.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-person-plus me-1"></i>Nuevo usuario</a>
+</div>
+
+<partial name="_Alertas" />
+
+<section class="vs-mini-stats">
+    <div class="vs-mini"><i class="bi bi-person-badge"></i><div><strong>@Model.Count</strong><span>Usuarios registrados</span></div></div>
+    <div class="vs-mini ok"><i class="bi bi-person-check"></i><div><strong>@activos</strong><span>Activos</span></div></div>
+    <div class="vs-mini off"><i class="bi bi-person-dash"></i><div><strong>@(Model.Count - activos)</strong><span>Inactivos</span></div></div>
+</section>
+
+<div class="vs-card vs-card-flush">
+    <div class="table-responsive">
+        <table class="table table-vs">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="vs-person">
+                                <span class="vs-avatar-lg m">@Iniciales(u.NombreCompleto)</span>
+                                <div>
+                                    <div class="fw-semibold">@u.NombreCompleto @(u.Id == miId ? "(tú)" : "")</div>
+                                    <div class="text-muted small"><i class="bi bi-at"></i>@u.NombreUsuario</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="vs-chip">@u.Rol?.Nombre</span></td>
+                        <td>
+                            @if (u.Activo)
+                            {
+                                <span class="vs-badge vs-badge-ok">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="vs-badge vs-badge-off">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (u.Id == miId)
+                            {
+                                <span class="text-muted small">Cuenta actual</span>
+                            }
+                            else
+                            {
+                                <form asp-action="CambiarEstado" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    @if (u.Activo)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-person-dash me-1"></i>Desactivar</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-person-check me-1"></i>Activar</button>
+                                    }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
