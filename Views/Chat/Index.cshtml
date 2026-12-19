@@ -1,0 +1,94 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Chat";
+    var miId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+}
+
+<div class="vs-page-header">
+    <div>
+        <h1>Chat interno</h1>
+        <p>Comunicación en tiempo real entre los usuarios conectados al sistema.</p>
+    </div>
+</div>
+
+<div class="vs-chat">
+    <div class="vs-chat-head">
+        <strong><i class="bi bi-chat-dots me-2"></i>Sala general</strong>
+        <span id="estado" class="vs-chat-state off">Conectando...</span>
+    </div>
+    <div id="mensajes" class="vs-chat-body">
+        <div id="vacio" class="vs-chat-empty">
+            <i class="bi bi-chat-square-text"></i>
+            <p class="mb-0">Aún no hay mensajes. Escribe el primero.</p>
+        </div>
+    </div>
+    <form id="formChat" class="vs-chat-form" autocomplete="off">
+        <input id="texto" type="text" maxlength="300" placeholder="Escribe un mensaje" />
+        <button type="submit" id="enviar" disabled><i class="bi bi-send me-1"></i>Enviar</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        (function () {
+            var miId = '@miId';
+            var caja = document.getElementById('mensajes');
+            var vacio = document.getElementById('vacio');
+            var estado = document.getElementById('estado');
+            var texto = document.getElementById('texto');
+            var enviar = document.getElementById('enviar');
+
+            function ponerEstado(conectado, msg) {
+                estado.textContent = msg;
+                estado.className = 'vs-chat-state ' + (conectado ? 'on' : 'off');
+                enviar.disabled = !conectado;
+            }
+
+            // Se usa textContent (no innerHTML) para que nadie pueda inyectar código en el chat
+            function agregar(id, nombre, rol, mensaje, hora) {
+                if (vacio) { vacio.remove(); vacio = null; }
+                var propio = id === miId;
+
+                var fila = document.createElement('div');
+                fila.className = 'vs-msg' + (propio ? ' mine' : '');
+
+                var meta = document.createElement('div');
+                meta.className = 'vs-msg-meta';
+                meta.textContent = (propio ? 'Tú' : nombre) + (rol ? ' · ' + rol : '') + ' · ' + hora;
+
+                var burbuja = document.createElement('div');
+                burbuja.className = 'vs-msg-bubble';
+                burbuja.textContent = mensaje;
+
+                fila.appendChild(meta);
+                fila.appendChild(burbuja);
+                caja.appendChild(fila);
+                caja.scrollTop = caja.scrollHeight;
+            }
+
+            var conexion = new signalR.HubConnectionBuilder()
+                .withUrl('/chatHub')
+                .withAutomaticReconnect()
+                .build();
+
+            conexion.on('RecibirMensaje', agregar);
+            conexion.onreconnecting(function () { ponerEstado(false, 'Reconectando...'); });
+            conexion.onreconnected(function () { ponerEstado(true, 'Conectado'); });
+            conexion.onclose(function () { ponerEstado(false, 'Desconectado. Recarga la página.'); });
+
+            conexion.start()
+                .then(function () { ponerEstado(true, 'Conectado'); })
+                .catch(function () { ponerEstado(false, 'No se pudo conectar. Recarga la página.'); });
+
+            document.getElementById('formChat').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var t = texto.value.trim();
+                if (!t) return;
+                conexion.invoke('EnviarMensaje', t)
+                    .then(function () { texto.value = ''; texto.focus(); })
+                    .catch(function () { ponerEstado(false, 'No se pudo enviar el mensaje.'); });
+            });
+        })();
+    </script>
+}

@@ -65,6 +65,7 @@
                             }
                         </td>
                         <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary me-1" asp-action="ResetClave" asp-route-id="@u.Id"><i class="bi bi-key me-1"></i>Clave</a>
                             @if (u.Id == miId)
                             {
                                 <span class="text-muted small">Cuenta actual</span>

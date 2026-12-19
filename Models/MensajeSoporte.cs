@@ -32,5 +32,10 @@ namespace VacunaSalud.Models
         public bool Atendido { get; set; }
 
         public DateTime? FechaAtencion { get; set; }
+        [StringLength(300)]
+        public string? Respuesta { get; set; }
+
+        [StringLength(100)]
+        public string? AtendidoPor { get; set; }
     }
 }

@@ -87,6 +87,10 @@ namespace VacunaSalud.Migrations
                     b.Property<bool>("Atendido")
                         .HasColumnType("bit");
 
+                    b.Property<string>("AtendidoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Correo")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -112,6 +116,10 @@ namespace VacunaSalud.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Respuesta")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.HasKey("Id");
 

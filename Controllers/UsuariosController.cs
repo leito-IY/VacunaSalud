@@ -88,6 +88,37 @@ namespace VacunaSalud.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ResetClave(int id)
+        {
+            var usuario = await _context.Set<Usuario>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
+            if (usuario == null) return NotFound();
+
+            return View(new UsuarioResetViewModel { Id = usuario.Id, NombreUsuario = usuario.NombreUsuario });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetClave(UsuarioResetViewModel modelo)
+        {
+            var usuario = await _context.Set<Usuario>().AsNoTracking().FirstOrDefaultAsync(u => u.Id == modelo.Id);
+            if (usuario == null) return NotFound();
+
+            modelo.NombreUsuario = usuario.NombreUsuario;
+            if (!ModelState.IsValid) return View(modelo);
+
+            // Mismo hash que sp_ValidarUsuario: la clave viaja como VARCHAR
+            var sql = @"UPDATE Usuarios
+                        SET ClaveHash = CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', @clave), 2)
+                        WHERE Id = @id";
+
+            await _context.Database.ExecuteSqlRawAsync(sql,
+                new SqlParameter("@clave", SqlDbType.VarChar, 100) { Value = modelo.Clave },
+                new SqlParameter("@id", SqlDbType.Int) { Value = modelo.Id });
+
+            TempData["Exito"] = $"Contraseña de \"{usuario.NombreUsuario}\" restablecida correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> CambiarEstado(int id)
         {

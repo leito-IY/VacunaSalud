@@ -46,12 +46,22 @@ else
                     @if (m.Atendido)
                     {
                         <span class="badge text-bg-success">
-                            <i class="bi bi-check2-circle"></i> Atendido el @m.FechaAtencion?.ToString("dd/MM/yyyy HH:mm")
+                            <i class="bi bi-check2-circle"></i> Atendido el @m.FechaAtencion?.ToString("dd/MM/yyyy HH:mm")@(string.IsNullOrEmpty(m.AtendidoPor) ? "" : " por " + m.AtendidoPor)
                         </span>
+                        @if (!string.IsNullOrWhiteSpace(m.Respuesta))
+                        {
+                            <div class="mt-2 p-2 rounded" style="background:#e4f1ee;">
+                                <small class="text-muted d-block">Respuesta del administrador</small>
+                                @m.Respuesta
+                            </div>
+                        }
                     }
                     else
                     {
                         <form asp-action="MarcarAtendido" asp-route-id="@m.Id" method="post">
+                            <label class="form-label small fw-semibold mb-1">¿Qué hiciste para resolverlo?</label>
+                            <textarea name="respuesta" class="form-control mb-2" rows="2" maxlength="300" required
+                                      placeholder="Ej: Se restableció la contraseña en Usuarios y se le avisó por correo."></textarea>
                             <button type="submit" class="btn btn-sm btn-success">
                                 <i class="bi bi-check2"></i> Marcar como atendido
                             </button>
